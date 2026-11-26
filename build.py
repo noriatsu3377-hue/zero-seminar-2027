@@ -10,6 +10,7 @@ import json
 import html
 import os
 import hashlib
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(ROOT, 'data', 'seminars.json'), encoding='utf-8'))
@@ -44,9 +45,10 @@ def line_button(base, label='公式LINEで受付案内を受け取る', cls='btn
     return f'<span class="btn disabled" aria-disabled="true">{label}<small style="font-size:.75em">（準備中）</small></span>'
 
 
-def cta(s, base, cls='btn solid'):
+def cta(s, base, cls='btn solid', short=False):
     if can_apply(s):
-        return f'<a class="{cls}" href="{E(s["apply_url"])}" rel="noopener">{E(s["name"])}に申し込む</a>'
+        label = 'この講座に申し込む' if short else f'{E(s["name"])}に申し込む'
+        return f'<a class="{cls}" href="{E(s["apply_url"])}" rel="noopener">{label}</a>'
     st = s.get('status', 'before')
     label = {'full': '公式LINEで次回の案内を受け取る', 'closed': '公式LINEで次回の案内を受け取る',
              'finished': '公式LINEで次回の案内を受け取る'}.get(st, '公式LINEで受付案内を受け取る')
@@ -334,142 +336,171 @@ def related_note(cur, x):
     return pairs.get((cur, x), '')
 
 
+COPY = json.load(open(os.path.join(ROOT, 'data', 'lp_copy.json'), encoding='utf-8'))
+
+
+def curriculum_html(s):
+    li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
+    cur = s.get('curriculum')
+    if not cur:
+        return '<p class="ref-note">カリキュラム（講義と実技の順序）は確認中です。確定次第このページでご案内します。</p>'
+    if cur.get('days'):
+        body = '<div class="acc">' + ''.join(f'<details><summary>{E(d["title"])}</summary><ol class="dots">{li(d["items"])}</ol></details>' for d in cur['days']) + '</div>'
+    elif cur.get('chapters'):
+        body = '<div class="acc">' + ''.join(f'<details><summary>{E(c["title"])}</summary><ul class="dots">{li(c["items"])}</ul></details>' for c in cur['chapters']) + '</div>'
+    elif cur.get('blocks'):
+        body = '<div class="acc blocks">' + ''.join(
+            f'<details><summary>{E(b["title"])}<span>{E(b["summary"])}</span></summary>'
+            + ''.join(f'<h4>{E(c["title"])}</h4><ul class="dots">{li(c["items"])}</ul>' for c in b['chapters'])
+            + '</details>' for b in cur['blocks']) + '</div>'
+    else:
+        body = f'<ol class="flow-list">{li(cur["steps"])}</ol>'
+    notes = ''
+    if cur.get('reference'):
+        notes += '<p class="ref-note">過去の講座内容をもとにした参考カリキュラムです。2027年の実施内容は確定後に更新します。時間配分は受付開始時にご案内します。</p>'
+    if cur.get('plan'):
+        notes += '<p class="ref-note">2027年に向けて設計中のカリキュラム案です。時間配分・実技の詳細・各項目を扱う深さは、受付開始時にご案内します。</p>'
+    for k in ('source_note', 'extra'):
+        if cur.get(k):
+            notes += f'<p class="ref-note">{E(cur[k])}</p>'
+    return body + notes
+
+
 def build_detail(s):
     base = '../../'
-    pending = s.get('pending')
+    c = COPY[s['slug']]
     li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
     title = f'{s["name"]}｜ZERO式 2027 年間セミナー'
-    desc = f'{s["name"]}（{s["date"]}・{s["place"]}）。{s["summary"]}'
+    desc = f'{s["name"]}（{s["date"]}・{s["place"]}）。{c["promise"]}'
     out = head(title, desc, base)
     cta_main = cta(s, base)
-
-    def wait(what):
-        return f'<div class="pending-box"><strong>情報待ち：</strong>{what}は確認中です。確定次第このページでご案内します。</div>'
-
     st = s.get('status', 'before')
-    out += f'''<main id="main">
-<div class="wrap crumb"><a href="{base}">トップ</a> ／ <a href="{base}#seminars">セミナー一覧</a> ／ {E(s['name'])}</div>
-<div class="wrap d-hero">
-  <figure class="d-photo"><img src="{base}{s['image']}" alt="{E(s['image_alt'])}" width="800" height="600"><figcaption>{E(s.get('photo_caption','過去のセミナーの様子'))}</figcaption></figure>
-  <div class="d-head">
-    <p class="eyebrow">{s['month']}月開催｜{E(s['level'])}</p>
-    <h1>{E(s['name'])}</h1>
-    <p class="catch">{E(s['catch'])}</p>
-    <p>{E(s['summary'])}</p>
-    <dl class="facts">
-      <dt>日程</dt><dd>{E(s['date'])}</dd>
-      <dt>会場</dt><dd>{E(s['place'])}</dd>
-      <dt>形式</dt><dd>{E(s['format'])}</dd>
-      <dt>受講条件</dt><dd>{E(s['condition'])}</dd>
-      <dt>受付状況</dt><dd><span class="st st-{st}">{E(status(s))}</span></dd>
-    </dl>
-    <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールに戻る</a></div>
-  </div>
-</div>
-'''
-    if len(s.get('mood') or []) > 1:
-        mcap = E(s.get('mood_caption', '過去のセミナーの様子'))
-        imgs = ''.join(f'<img src="{base}{m}" alt="{mcap}" width="800" height="800" loading="lazy">' for m in s['mood'])
-        out += f'<div class="wrap"><p class="eyebrow">{mcap}</p><div class="mood">{imgs}</div></div>\n'
-    toc = [] if pending else [('for-you', '対象者'), ('goals', '学習目標'), ('content', '講義・実技'), ('curriculum', 'カリキュラム'), ('diff', '他講座との違い')]
-    toc += [('instructor', '講師'), ('outline', '開催概要')] + ([('faq', 'よくある質問')] if s.get('faq') else [])
-    out += '<nav class="detail-nav wrap" aria-label="この講座のページ内目次">' + ''.join(f'<a href="#{i}">{t}</a>' for i, t in toc) + '</nav>\n'
-
-    if pending:
-        out += '''<section class="sec-ivory d-sec"><div class="wrap narrow">
-  <h2>講座内容は詳細準備中です</h2>
-  <div class="pending-box">2027年11月13日（土）に東京で開催を予定しています。講座名・内容・対象・受講条件は決まり次第、公式LINEとこのページでお知らせします。</div>
-</div></section>
-'''
+    o = s.get('outline') or {}
+    cap = o.get('capacity', '').split('（')[0]
+    chips = [s['date'], s['place'], s['format']] + ([f'定員{cap}'] if cap else [])
+    chip_html = ''.join(f'<li>{E(x)}</li>' for x in chips)
+    if can_apply(s):
+        dl = o.get('deadline', '')
+        state = f'<p class="fv-state"><span class="st st-open">受付中</span>{("申込期限：" + E(dl)) if dl else ""}</p>'
     else:
-        cur = s.get('curriculum')
-        if cur:
-            if cur.get('days'):
-                body = ''.join(f'<div class="day"><h3>{E(d["title"])}</h3><ol>{li(d["items"])}</ol></div>' for d in cur['days'])
-            elif cur.get('chapters'):
-                body = '<div class="acc">' + ''.join(f'<details><summary>{E(c["title"])}</summary><ul class="dots">{li(c["items"])}</ul></details>' for c in cur['chapters']) + '</div>'
-            elif cur.get('blocks'):
-                body = '<div class="acc blocks">' + ''.join(
-                    f'<details><summary>{E(b["title"])}<span>{E(b["summary"])}</span></summary>'
-                    + ''.join(f'<h4>{E(c["title"])}</h4><ul class="dots">{li(c["items"])}</ul>' for c in b['chapters'])
-                    + '</details>' for b in cur['blocks']) + '</div>'
-            else:
-                body = f'<ol class="flow-list">{li(cur["steps"])}</ol>'
-            notes = ''
-            if cur.get('reference'):
-                notes += '<p class="ref-note">過去の講座内容をもとにした参考カリキュラムです。2027年の実施内容は確定後に更新します。時間配分は受付開始時にご案内します。</p>'
-            if cur.get('plan'):
-                notes += '<p class="ref-note">2027年に向けて設計中のカリキュラム案です。時間配分・実技の詳細・各項目を扱う深さは、受付開始時にご案内します。</p>'
-            for k in ('source_note', 'extra'):
-                if cur.get(k):
-                    notes += f'<p class="ref-note">{E(cur[k])}</p>'
-            cur_html = notes + body
-        else:
-            cur_html = wait('カリキュラム（講義と実技の順序）')
+        nxt = '受付開始は公式LINEでお知らせします' if st == 'before' else '次回のご案内は公式LINEでお知らせします'
+        state = f'<p class="fv-state"><span class="st st-{st}">{E(status(s))}</span>{nxt}</p>'
+    price = o.get('price', '')
+    cur = s.get('curriculum') or {}
 
-        if s.get('lecture') or s.get('practice'):
-            content_html = (f'<div class="two-col"><div><h3>講義で扱う内容</h3><ul class="dots">{li(s.get("lecture", []))}</ul></div>'
-                            f'<div><h3>実技で扱う内容</h3><ul class="dots">{li(s.get("practice", []))}</ul></div></div>')
-            if cur and cur.get('reference'):
-                content_html += '<p class="ref-note">過去の講座資料にもとづく内容です。2027年の内容は確定後に更新します。</p>'
-            if cur and cur.get('plan'):
-                content_html += '<p class="ref-note">2027年カリキュラム案にもとづく内容です。過去に開催した講座の内容ではありません。</p>'
-        else:
-            content_html = wait('講義と実技の具体的な内容')
-        goals_html = f'<ul class="checks">{li(s["goals"])}</ul>' if s.get('goals') else wait('学習目標')
-        history = ''
-        if s['past']:
-            history = ('<aside class="history-note"><h3>これまでの開催・関連する開催予定</h3><p>' + E(s['past']) +
-                       '</p><small>上記は2027年の募集内容とは異なります。今回の条件は開催概要をご確認ください。</small></aside>')
-        out += f'''<section id="for-you" class="sec-ivory d-sec"><div class="wrap narrow fade">
-  <p class="eyebrow">FOR YOU</p>
-  <h2>こんな方におすすめ</h2>
-  <ul class="checks">{li(s['for_whom'])}</ul>
-  <p class="cond-box"><strong>対象：</strong>{E(s['target'])}<br><strong>受講条件：</strong>{E(s['condition'])}</p>
+    # 1. ファーストビュー
+    out += f'''<main id="main">
+<section class="lp-fv">
+  <div class="lp-fv-bg" style="background-image:url('{base}{quote(s['image'])}')" role="img" aria-label="{E(s['image_alt'])}"></div>
+  <div class="lp-fv-grad" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="crumb"><a href="{base}">ZERO式 2027</a> ／ {s['month']}月の講座</p>
+    <p class="fv-who">{E(s['target'])}へ</p>
+    <h1>{E(s['name'])}</h1>
+    <p class="fv-promise">{E(c['promise'])}</p>
+    <ul class="chips">{chip_html}</ul>
+    {state}
+    <p class="fv-price">{E(price)}<span>ZERO MEMBERS 有料会員は15％OFF</span></p>
+    <div class="btns">{cta_main}</div>
+  </div>
+</section>
+'''
+    # 2. 悩み
+    out += f'''<section class="sec-ivory lp-sec"><div class="wrap narrow fade">
+  <p class="eyebrow">YOUR CONCERNS</p>
+  <h2>こんな悩みはありませんか？</h2>
+  <ul class="pains">{li(c['pains'])}</ul>
 </div></section>
-
-<section id="goals" class="d-sec"><div class="wrap narrow fade">
-  <p class="eyebrow">GOALS</p>
-  <h2>学習目標</h2>
-  {goals_html}
-  <p class="note">※学習目標は講座で扱う範囲を示すものです。技術の習得や施術の効果を保証するものではありません。</p>
+'''
+    # 3. 原因
+    out += f'''<section class="sec-charcoal lp-sec lp-center"><div class="wrap narrow fade">
+  <p class="eyebrow">WHY</p>
+  <h2>{E(c['cause'][0])}<br><span class="mk-gold">{E(c['cause'][1])}</span></h2>
+  <p class="lead">{E(c['cause_text'])}</p>
 </div></section>
-
-<section id="content" class="d-sec" style="padding-top:0"><div class="wrap fade">
-  <p class="eyebrow">LECTURE &amp; PRACTICE</p>
-  <h2>講義と実技で扱う内容</h2>
-  {content_html}
+'''
+    # 4. 解決
+    steps = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(c['steps'], 1))
+    out += f'''<section class="sec-ivory lp-sec"><div class="wrap fade">
+  <p class="eyebrow">SOLUTION</p>
+  <h2>この講座では、3つのステップで練習します。</h2>
+  <ol class="lp-steps">{steps}</ol>
+  <p class="lp-sub">{E(s['summary'])}</p>
 </div></section>
-
-<section id="curriculum" class="sec-charcoal d-sec"><div class="wrap narrow fade">
-  <p class="eyebrow">CURRICULUM</p>
-  <h2>カリキュラム</h2>
-  {cur_html}
+'''
+    # 5. 得られるもの
+    ben = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in c['benefits'])
+    out += f'''<section class="sec-charcoal lp-sec"><div class="wrap fade">
+  <p class="eyebrow">BENEFITS</p>
+  <h2>この講座で、手にするもの</h2>
+  <ul class="benefits">{ben}</ul>
+  <p class="note">※講座で扱う範囲を示すものです。技術の習得や施術の効果を保証するものではありません。</p>
 </div></section>
-
-<section id="diff" class="d-sec"><div class="wrap narrow fade">
-  <p class="eyebrow">DIFFERENCE</p>
-  <h2>ほかのZERO式講座との違い</h2>
-  <p>{E(s['diff'])}</p>
+'''
+    # 6. 変化 + 中間CTA
+    ch = ''.join(f'<li><span class="b">{E(a)}</span><span class="arrow" aria-hidden="true">→</span><span class="a">{E(b)}</span></li>' for a, b in c['change'])
+    out += f'''<section class="sec-ivory lp-sec"><div class="wrap narrow fade">
+  <p class="eyebrow">BEFORE / AFTER</p>
+  <h2>受講の前と後で、変わること</h2>
+  <ul class="change" aria-label="受講前と受講後">{ch}</ul>
+  <p class="note">※講座で学ぶ評価・判断・指導の変化を示すものです。施術の効果を保証するものではありません。</p>
+  <div class="btns lp-mid">{cta_main}</div>
+</div></section>
+'''
+    # 8. 原口が教える意味
+    certs = '、'.join(x.split('（')[0] for x in INS['certs_private'])
+    out += f'''<section id="instructor" class="sec-charcoal lp-sec"><div class="wrap narrow intro fade">
+  <img src="{base}{INS['photo']}" alt="{E(INS['photo_alt'])}" width="440" height="587" loading="lazy">
+  <div>
+    <p class="eyebrow">WHY ZERO</p>
+    <h2 class="h-sm">{E(c['why'])}</h2>
+    <p class="name">{E(INS['name'])}</p>
+    <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
+    <p class="lp-sub">民間資格：{E(certs)}。人体解剖実習（5回）、オステオパシーを受講。<a href="{base}#instructor">詳しいプロフィール</a></p>
+  </div>
+</div></section>
+'''
+    # 9. 講座の中身
+    content = ''
+    if s.get('lecture') or s.get('practice'):
+        content = (f'<div class="two-col"><div><h3>講義</h3><ul class="dots">{li(s.get("lecture", []))}</ul></div>'
+                   f'<div><h3>実技</h3><ul class="dots">{li(s.get("practice", []))}</ul></div></div>')
+        if cur.get('reference'):
+            content += '<p class="ref-note">過去の講座資料にもとづく内容です。2027年の内容は確定後に更新します。</p>'
+        if cur.get('plan'):
+            content += '<p class="ref-note">2027年カリキュラム案にもとづく内容です。過去に開催した講座の内容ではありません。</p>'
+    goals = f'<details class="fold"><summary>学習目標を見る</summary><ul class="checks">{li(s["goals"])}</ul></details>' if s.get('goals') else ''
+    history = ''
+    if s.get('past'):
+        history = ('<details class="fold"><summary>これまでの開催</summary><p>' + E(s['past']) +
+                   '</p><small>上記は2027年の募集内容とは異なります。今回の条件は開催概要をご確認ください。</small></details>')
+    out += f'''<section id="content" class="sec-ivory lp-sec"><div class="wrap fade">
+  <p class="eyebrow">PROGRAM</p>
+  <h2>講座の中身</h2>
+  {content}
+  <h3 id="curriculum" class="h-cur">カリキュラム</h3>
+  {curriculum_html(s)}
+  <div id="goals">{goals}</div>
+  <details id="diff" class="fold"><summary>ほかのZERO式講座との違い</summary><p>{E(s['diff'])}</p></details>
   {history}
 </div></section>
 '''
-    certs = '、'.join(c.split('（')[0] for c in INS['certs_private'])
-    out += f'''<section id="instructor" class="sec-ivory d-sec"><div class="wrap narrow intro fade">
-  <img src="{base}{INS['photo']}" alt="{E(INS['photo_alt'])}" width="440" height="587" loading="lazy">
-  <div>
-    <p class="eyebrow">INSTRUCTOR</p>
-    <p class="name">{E(INS['name'])}</p>
-    <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
-    <p>民間資格：{E(certs)}。人体解剖実習（5回）、オステオパシー（スラスト BASIC・ADVANCE、内臓調整）を受講。目の前の一人をよく見て、必要なことを、必要な分だけ行う姿勢を、技術と一緒に伝えています。</p>
-    <a href="{base}#instructor">講師の詳しいプロフィール</a>
-  </div>
+    # 10. 対象
+    out += f'''<section id="for-you" class="sec-charcoal lp-sec"><div class="wrap narrow fade">
+  <p class="eyebrow">FOR YOU</p>
+  <h2>こんな方に向いています</h2>
+  <ul class="checks">{li(s['for_whom'])}</ul>
+  <ul class="chips chips-cond"><li>対象：{E(s['target'])}</li><li>受講条件：{E(s['condition'])}</li></ul>
 </div></section>
 '''
-    rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS)
-    out += f'''<section id="outline" class="sec-ivory d-sec" style="padding-top:0"><div class="wrap narrow">
-  <p class="eyebrow">OUTLINE</p>
-  <h2>開催概要</h2>
+    # 11. オファー
+    rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k not in ('payment', 'cancel'))
+    fold_rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k in ('payment', 'cancel'))
+    out += f'''<section id="outline" class="sec-ivory lp-sec"><div class="wrap narrow">
+  <p class="eyebrow">OFFER</p>
+  <h2>受講料と開催概要</h2>
+  <p class="offer-price">{E(price)}</p>
+  {members_box(base, full=False)}
   <table class="outline">
     <tr><th scope="row">日程</th><td>{E(s['date'])}</td></tr>
     <tr><th scope="row">開催地</th><td>{E(s['place'])}</td></tr>
@@ -478,33 +509,39 @@ def build_detail(s):
     {rows}
     <tr><th scope="row">受付状況</th><td>{E(status(s))}</td></tr>
   </table>
-  {members_box(base, full=False)}
+  <details class="fold"><summary>お支払い・キャンセルについて</summary><table class="outline">{fold_rows}</table><p><a href="{base}terms/">利用規約・キャンセルポリシー</a></p></details>
+  <div class="btns lp-mid">{cta_main}</div>
 </div></section>
 '''
+    # 12. FAQ
     if s.get('faq'):
         fq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in s['faq'])
-        out += f'''<section id="faq" class="d-sec faq"><div class="wrap narrow">
+        out += f'''<section id="faq" class="sec-charcoal lp-sec faq"><div class="wrap narrow">
   <p class="eyebrow">FAQ</p>
   <h2>よくある質問</h2>
   {fq}
 </div></section>
 '''
+    # 13. 最後のCTA
     rel = [BY[x] for x in s.get('related', []) if x in BY and x != s['slug']][:3]
     rl = ''
     for x in rel:
         note = related_note(s['slug'], x['slug'])
         rl += f'<a href="{base}seminars/{x["slug"]}/"><small>{E(x["date"])}{("｜" + note) if note else ""}</small>{E(x["name"])}</a>'
-    tail = '' if can_apply(s) else '。受付開始のご案内を公式LINEでお届けします。'
-    out += f'''<section class="sec-charcoal line-cta"><div class="wrap narrow">
-  <h2>{E(s['name'])}</h2>
-  <p class="lead">対象：{E(s['target'])}／受講条件：{E(s['condition'])}<br>現在の受付状況：{E(status(s))}{tail}</p>
-  <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールに戻る</a></div>
+    tail = '' if can_apply(s) else ('受付開始のご案内を公式LINEでお届けします。' if st == 'before' else '次回のご案内を公式LINEでお届けします。')
+    out += f'''<section class="sec-ivory lp-sec lp-center lp-final"><div class="wrap narrow">
+  <p class="eyebrow">ENTRY</p>
+  <p class="final-pain">{E(c['pains'][0])}。</p>
+  <h2>{E(c['promise'])}</h2>
+  <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("。" + tail) if tail else ""}</p>
+  <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールを見る</a></div>
 </div>
-<div class="wrap" style="margin-top:48px"><h3>関連する講座</h3><div class="related">{rl}</div></div>
+<div class="wrap" style="margin-top:48px;text-align:left"><h3>関連する講座</h3><div class="related">{rl}</div>
+<p class="photo-note">写真：{E(s.get('photo_caption', '過去のセミナーの様子'))}</p></div>
 </section>
 </main>
 '''
-    sticky_right = cta(s, base) if can_apply(s) else line_button(base, 'LINE受付案内')
+    sticky_right = cta(s, base, short=True) if can_apply(s) else line_button(base, 'LINE受付案内' if st == 'before' else 'LINE次回案内')
     out += foot(base, f'<a class="btn" href="{base}#schedule">年間日程</a>{sticky_right}')
     d = os.path.join(ROOT, 'seminars', s['slug'])
     os.makedirs(d, exist_ok=True)
