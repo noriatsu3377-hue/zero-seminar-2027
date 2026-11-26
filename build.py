@@ -213,6 +213,18 @@ def build_index():
   <button class="motion-toggle" type="button" aria-pressed="false">背景の動きを停止</button>
 </section>
 
+<section class="sec-ivory lp-sec" aria-labelledby="top-pains-h"><div class="wrap narrow fade">
+  <p class="eyebrow">YOUR CONCERNS</p>
+  <h2 id="top-pains-h">こんな悩みはありませんか？</h2>
+  <ul class="pains">
+    <li>技術を学んでも、現場でどう組み合わせればいいかわからない</li>
+    <li>施術の前後で、変化を確かめる方法がない</li>
+    <li>講座ごとに考え方がバラバラで、一つにつながらない</li>
+    <li>次に何を学べばいいか、順番がわからない</li>
+  </ul>
+  <p class="lp-answer">ZERO式は、すべての講座を<strong>「評価 → 介入 → 再評価」</strong>の同じ流れで組み立てています。<br>1年かけて、手・足の入門から、全身の施術を設計する統合講座まで、順番に学べます。</p>
+</div></section>
+
 {now_open(base)}
 <section class="sec-ivory">
   <div class="wrap intro fade">

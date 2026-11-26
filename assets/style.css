@@ -412,3 +412,5 @@ p{margin:0 0 1em}
 .sec-ivory .acc h4,.sec-ivory .acc summary span{color:var(--ink-sub)}
 .acc details>ol{margin:0;padding:0 18px 16px 36px}
 .photo-note{font-size:.78rem;color:var(--ink-sub);margin-top:28px;text-align:center}
+.lp-answer{margin-top:24px;text-align:center;color:var(--ink);line-height:1.9}
+.lp-answer strong{color:#745a30}
