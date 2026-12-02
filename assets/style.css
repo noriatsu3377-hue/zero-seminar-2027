@@ -312,6 +312,9 @@ p{margin:0 0 1em}
 .members{scroll-margin-top:90px;margin-top:40px;padding:28px 24px;border:1px solid rgba(168,137,90,.45);border-radius:var(--radius);background:#fff}
 .members h3{margin:4px 0 16px;font-family:"Noto Serif JP",serif;font-weight:500;font-size:1.25rem}
 .members p{margin:0 0 10px;color:var(--ink)}
+.members .members-list{margin:0 0 12px;padding-left:1.2em;color:var(--ink)}
+.members .members-list li{margin:0 0 4px}
+.members .members-price{font-weight:600}
 .members .members-sub{font-size:.88rem;color:var(--ink-sub);margin:0}
 .members-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
 .mc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid rgba(36,33,29,.15);border-radius:var(--radius)}
