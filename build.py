@@ -67,7 +67,7 @@ def members_box(base, full=True):
     <div class="mc" role="listitem"><span class="mc-who">一般の方</span><span class="mc-what">通常受講料</span></div>
     <div class="mc mc-member" role="listitem"><span class="mc-who">ZERO MEMBERS 有料会員</span><span class="mc-what">通常受講料の15％OFF</span></div>
   </div>
-  <p>ZERO MEMBERSの有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。継続して学ぶ皆さまの、現場での実践と技術の習得を応援します。</p>
+  <p>継続して学ぶ皆さまの、現場での実践と技術の習得を応援します。</p>
   <p><strong>割引のほかに、会員になると</strong></p>
   <ul class="members-list">
     <li>会員限定の講義（107本以上・毎月追加／音声でも聴けます）</li>
@@ -76,13 +76,13 @@ def members_box(base, full=True):
   </ul>
   <p class="members-price">月額4,980円（税込）</p>
   <p><a class="btn" href="https://noriatsu3377-hue.github.io/ZERO-/members.html" rel="noopener">ZERO MEMBERSについて詳しく見る</a></p>
-  <p class="members-sub">割引対象外のお申し込みは通常価格でのご案内となります。早期申込割引はありません。各講座の受講料・定員は、受付開始時にご案内します。<br>※無料の公式LINE登録や無料コミュニティへの参加は、有料会員割引の対象ではありません。</p>
+  <p class="members-sub">割引対象外のお申し込みは通常価格でのご案内となります。早期申込割引はありません。各講座の受講料・定員は、各講座の詳細ページでご確認ください。<br>※無料の公式LINE登録や無料コミュニティへの参加は、有料会員割引の対象ではありません。</p>
 </div>'''
 
 
 def ov(s, key):
     v = (s.get('outline') or {}).get(key, '')
-    return E(v) if v else PENDING_TXT
+    return E(v) if v else (PENDING_TXT if s.get('status', 'before') == 'before' else '未定')
 
 
 def head(title, desc, base):
@@ -215,8 +215,8 @@ def build_index():
     topic_btns = ''.join(f'<button type="button" class="topic" aria-pressed="false" data-topic="{E(t)}">{E(t)}</button>' for t in SITE['topics'])
     rel = ''
     for r in SITE['release']:
-        items = ''.join(f'<li><a href="seminars/{x}/">{E(BY[x]["name"])}</a></li>' for x in r['slugs'])
-        rel += f'<div class="rel"><div class="when">{E(r["month"])}</div><div>{E(r["label"])}</div><ul>{items}</ul></div>'
+        rel += f'<div class="rel"><div class="when">{E(r["month"])}</div><div>{E(r["label"])}</div></div>'
+
     certs = ''.join(f'<li>{E(c)}</li>' for c in INS['certs_private'])
     trains = ''.join(f'<li>{E(c)}</li>' for c in INS['trainings'])
     acts = ''.join(f'<li>{E(c)}</li>' for c in INS['activities'])
@@ -271,8 +271,8 @@ def build_index():
     <dl class="stats-row"><div><dt>年間の講座数</dt><dd><strong>{len(SEMS)}</strong>講座</dd></div><div><dt>各講座の開催</dt><dd>年<strong>1</strong>回</dd></div><div><dt>講師の現場経験</dt><dd><strong>12</strong>年</dd></div></dl>
     <div class="common-info">
       <p><strong>対象：</strong>トレーナー・セラピストなど、身体に関わる専門職の方（受講条件のある講座は各カードに記載）</p>
-      <p><strong>料金・時間・定員：</strong>各講座の受付開始時にご案内します。会場の詳細は、お申し込みの締め切り後、ご入金を確認した方にご案内します。講座の内容とカリキュラムは「セミナー詳細を見る」からご確認ください。</p>
-      <p><strong>ZERO MEMBERS 有料会員：</strong>2027年の対象セミナーを通常受講料の15％OFFで受講いただけます（一般の方は通常価格）。<a href="#members">会員特典について</a></p>
+      <p><strong>開催情報：</strong>{E(SITE['common_info'])}講座の内容とカリキュラムは「セミナー詳細を見る」からご確認ください。</p>
+      <p><strong>ZERO MEMBERS 有料会員：</strong>受講料の割引があります。<a href="#members">会員特典について</a></p>
     </div>
     <form class="filter" aria-label="セミナーの絞り込み" hidden>
       <div class="filter-row">
@@ -294,7 +294,7 @@ def build_index():
   <div class="wrap">
     <p class="eyebrow">2027 SCHEDULE</p>
     <h2>年間スケジュール</h2>
-    <p class="lead">各講座は年1回、1ヶ月に1講座の開催です。会場は<span class="mk">東京</span>です（7月の合宿のみ開催地未定。決まり次第お知らせします）。会場の詳細は、お申し込みの締め切り後、ご入金を確認した方にご案内します。</p>
+    <p class="lead">各講座は年1回、1ヶ月に1講座の開催です。会場は<span class="mk">東京</span>です（7月の合宿のみ開催地未定。決まり次第お知らせします）。</p>
     <div class="sched">
 {rows}    </div>
     <p class="note">※日程は予定です。変更がある場合は公式LINEでお知らせします。</p>
@@ -388,13 +388,19 @@ def curriculum_html(s):
         body = f'<ol class="flow-list">{li(cur["steps"])}</ol>'
     notes = ''
     if cur.get('reference'):
-        notes += '<p class="ref-note">過去の講座内容をもとにした参考カリキュラムです。2027年の実施内容は確定後に更新します。' + ('時間配分は受講者の方に別途ご案内します' if s.get('status')=='open' else '時間配分は受付開始時にご案内します') + '。</p>'
+        notes += '<p class="ref-note">過去の講座内容をもとにした参考カリキュラムです。2027年の実施内容は確定後に更新します。' + ('時間配分は受講者の方に別途ご案内します' if s.get('status', 'before') != 'before' else '時間配分は受付開始時にご案内します') + '。</p>'
     if cur.get('plan'):
-        notes += '<p class="ref-note">2027年に向けて設計中のカリキュラム案です。時間配分・実技の詳細・各項目を扱う深さは、' + ('受講者の方に別途ご案内します。' if s.get('status')=='open' else '受付開始時にご案内します。') + '</p>'
+        notes += ('<p class="ref-note">カリキュラムは予定です。時間配分などに変更がある場合は、受付開始時にお知らせします。</p>' if s.get('status','before')=='before' else '')
     for k in ('source_note', 'extra'):
         if cur.get(k):
             notes += f'<p class="ref-note">{E(cur[k])}</p>'
     return body + notes
+
+
+def resolved_faq(s):
+    """FAQの開催情報は、概要・受講条件と同じデータから表示する。"""
+    facts = {**s.get('outline', {}), 'condition': s['condition']}
+    return [(q, a.format_map(facts)) for q, a in s.get('faq', [])]
 
 
 def build_detail(s):
@@ -418,7 +424,7 @@ def build_detail(s):
         nxt = '受付開始は公式LINEでお知らせします' if st == 'before' else '次回のご案内は公式LINEでお知らせします'
         state = f'<p class="fv-state"><span class="st st-{st}">{E(status(s))}</span>{nxt}</p>'
     price = o.get('price', '')
-    price_main, _, price_note = price.partition('／')
+    price_main, _, price_note = price.partition('／') if 'OFF' in price else (price, '', '')
     price_note_html = f'<small class="price-note">{E(price_note)}</small>' if price_note else ''
     cur = s.get('curriculum') or {}
 
@@ -433,7 +439,7 @@ def build_detail(s):
     <p class="fv-promise">{E(c['promise'])}</p>
     <ul class="chips">{chip_html}</ul>
     {state}
-    <p class="fv-price">{E(price_main)}{price_note_html}<span>ZERO MEMBERS 有料会員は15％OFF</span></p>
+    <p class="fv-price">{E(price_main)}</p>
     <div class="btns">{cta_main}</div>
   </div>
 </section>
@@ -456,7 +462,7 @@ def build_detail(s):
         if cur.get('reference'):
             content += '<p class="ref-note">過去の講座資料にもとづく内容です。2027年の内容は確定後に更新します。</p>'
         if cur.get('plan'):
-            content += '<p class="ref-note">2027年カリキュラム案にもとづく内容です。過去に開催した講座の内容ではありません。</p>'
+            content += '<p class="ref-note">2027年の予定にもとづく内容です。</p>'
     goals = f'<details class="fold"><summary>学習目標を見る</summary><ul class="checks">{li(s["goals"])}</ul></details>' if s.get('goals') else ''
     history = ''
     if s.get('past'):
@@ -509,7 +515,7 @@ def build_detail(s):
 </div></section>
 '''
     if s.get('faq'):
-        fq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in s['faq'])
+        fq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in resolved_faq(s))
         out += f'''<section id="faq" class="{section_class()} lp-sec faq"><div class="wrap narrow">
   <p class="eyebrow">FAQ</p>
   <h2>よくある質問</h2>
