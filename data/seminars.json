@@ -438,7 +438,7 @@
         "images/kiwami-2.jpg",
         "images/kiwami-3.jpg"
       ],
-      "status": "before",
+      "status": "open",
       "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSejikU8LV3XXaFfmmXDfnhOTjggdBqXTWLej9gHp7QdnajkTw/viewform",
       "outline": {
         "time": "両日 10:00〜17:00（昼休憩1時間を含む）",
@@ -446,7 +446,7 @@
         "price": "220,000円（税込）",
         "capacity": "15名",
         "items": "筆記用具・ノート。実技があるため、動きやすい服装でお越しください。",
-        "deadline": "受付開始から1週間",
+        "deadline": "2026年12月9日（水）まで（受付開始から1週間）",
         "payment": "申込フォーム（Googleフォーム）の送信後、お支払い方法をご案内します。",
         "cancel": "開催日の31日前まで：受講料の全額を返金（振込手数料を除く）／30日前〜8日前：受講料の50%を返金／7日前〜当日：返金なし。主催者の都合で中止した場合は全額を返金します。詳しくは利用規約・キャンセルポリシーをご覧ください。"
       },

@@ -369,9 +369,9 @@ def curriculum_html(s):
         body = f'<ol class="flow-list">{li(cur["steps"])}</ol>'
     notes = ''
     if cur.get('reference'):
-        notes += '<p class="ref-note">過去の講座内容をもとにした参考カリキュラムです。2027年の実施内容は確定後に更新します。時間配分は受付開始時にご案内します。</p>'
+        notes += '<p class="ref-note">過去の講座内容をもとにした参考カリキュラムです。2027年の実施内容は確定後に更新します。' + ('時間配分は受講者の方に別途ご案内します' if s.get('status')=='open' else '時間配分は受付開始時にご案内します') + '。</p>'
     if cur.get('plan'):
-        notes += '<p class="ref-note">2027年に向けて設計中のカリキュラム案です。時間配分・実技の詳細・各項目を扱う深さは、受付開始時にご案内します。</p>'
+        notes += '<p class="ref-note">2027年に向けて設計中のカリキュラム案です。時間配分・実技の詳細・各項目を扱う深さは、' + ('受講者の方に別途ご案内します。' if s.get('status')=='open' else '受付開始時にご案内します。') + '</p>'
     for k in ('source_note', 'extra'):
         if cur.get(k):
             notes += f'<p class="ref-note">{E(cur[k])}</p>'
