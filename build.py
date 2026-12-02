@@ -59,7 +59,7 @@ def members_box(base, full=True):
     """ZERO MEMBERS 有料会員特典（2027年）。料金表や会員価格の金額は載せない。"""
     if not full:
         return (f'<p class="members-note"><strong>ZERO MEMBERS 有料会員特典：</strong>有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。'
-                f'一般のお申し込みは通常価格です。<a href="{base}#members">会員特典について</a></p>')
+                f'割引対象外のお申し込みは通常価格です。<a href="{base}#members">会員特典について</a></p>')
     return f'''<div id="members" class="members fade">
   <p class="eyebrow">MEMBERS</p>
   <h3>ZERO MEMBERS 有料会員特典</h3>
