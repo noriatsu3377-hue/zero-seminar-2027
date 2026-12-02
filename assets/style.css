@@ -417,3 +417,62 @@ p{margin:0 0 1em}
 .photo-note{font-size:.78rem;color:var(--ink-sub);margin-top:28px;text-align:center}
 .lp-answer{margin-top:24px;text-align:center;color:var(--ink);line-height:1.9}
 .lp-answer strong{color:#745a30}
+
+/* BAL構成：表示順に切り替わる背景と共通コンポーネント */
+main section{overflow-wrap:anywhere;font-style:normal}
+main section :is(em,i){font-style:normal}
+main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:100%}
+.hero-facts li{border:1px solid var(--gold-soft);border-radius:999px;padding:4px 12px}
+.hero-facts li::before{display:none}
+.feature-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.feature-cards>article,.feature-cards>li{min-width:0;padding:24px;border:1px solid var(--gold-soft);border-radius:var(--radius);background:var(--charcoal-2)}
+.feature-cards h3,.feature-cards strong{font-family:var(--serif);font-size:1.1rem;font-weight:500;color:var(--gold);margin-bottom:10px}
+.feature-cards p,.feature-cards span{font-size:.92rem;color:var(--text-sub);margin:0}
+.benefits.feature-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps-diagram{gap:28px;margin-top:20px}
+.steps-diagram li{position:relative;min-width:0}
+.steps-diagram li:not(:last-child)::after{content:'→';position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:var(--gold-deep);font-size:1.2rem}
+.stats-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:28px 0}
+.stats-row>div{padding:20px 12px;text-align:center;border-block:1px solid var(--gold-soft)}
+.stats-row dt{font-size:.85rem}
+.stats-row dd{margin:8px 0 0;color:var(--gold)}
+.stats-row strong{font-family:var(--en);font-weight:500;font-size:clamp(2rem,5vw,3.4rem);line-height:1.2;margin-inline:6px}
+.price-box{padding:28px 20px;margin-bottom:28px;border:1px solid var(--gold-deep);border-radius:var(--radius);text-align:center}
+.price-box p{margin:0}
+.price-box .offer-price{font-size:clamp(1.8rem,5vw,2.8rem);margin:8px 0;color:inherit}
+.sec-ivory .feature-cards>*,.sec-ivory .step,.sec-ivory .card,.sec-ivory .common-info,.sec-ivory .filter select,.sec-ivory .no-item{background:#fff;color:var(--ink);border-color:var(--ivory-2)}
+.sec-ivory :is(.feature-cards h3,.feature-cards strong,.stats-row dd,.step .lv,.card .lv,.card dt,.common-info strong,.filter-row label,.filter-row legend,.row .m){color:#745a30}
+.sec-ivory :is(.feature-cards p,.feature-cards span,.step p,.cond,.card p,.card dd,.common-info p,.filter-foot .count,.topic,.tag-topic,.row .t small,.no-date,.no-dl,.faq details p,.empty){color:var(--ink-sub)}
+.sec-ivory .row .t a{color:var(--ink)}
+.sec-ivory :is(.sched,.row,.topic,.tag-topic,.faq details){border-color:var(--ivory-2)}
+.sec-ivory .topic[aria-pressed="true"]{background:var(--ink);color:var(--ivory)}
+.sec-ivory.faq summary::after{color:#745a30}
+.sec-ivory.now-open{background:var(--ivory)}
+.sec-charcoal :is(.profile figcaption,.pf-note,.rel ul,.members-note,.photo-note){color:var(--text-sub)}
+.sec-charcoal .members-note strong{color:var(--gold)}
+.sec-charcoal .flow li{background:var(--charcoal-2);border-color:var(--line);color:var(--text)}
+.sec-charcoal .flow li::before{color:var(--gold)}
+.sec-charcoal .members{background:var(--charcoal-2);color:var(--text)}
+.sec-charcoal .members :is(p,.members-list,.mc-what){color:var(--text)}
+.sec-charcoal .members :is(.members-sub,.mc-who){color:var(--text-sub)}
+.sec-charcoal .members .mc-member .mc-what{color:var(--gold)}
+.sec-charcoal .members .mc{border-color:var(--gold-soft)}
+.sec-charcoal.lp-final h2,.sec-charcoal.lp-final .related a{color:var(--text)}
+.sec-charcoal.lp-final .related a{border-color:var(--line)}
+.sec-charcoal.lp-final .related a small{color:var(--text-sub)}
+.sec-charcoal.lp-final .btn:not(.solid){color:var(--gold);border-color:var(--gold)}
+@media(max-width:960px){.benefits.feature-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){
+  .feature-cards,.benefits.feature-cards{grid-template-columns:1fr}
+  .steps-diagram{grid-template-columns:1fr;gap:28px}
+  .steps-diagram li:not(:last-child)::after{content:'↓';top:auto;bottom:-29px;right:50%;transform:translateX(50%)}
+  .stats-row{gap:8px}
+  .stats-row>div{padding:16px 4px}
+  .stats-row dt{font-size:.75rem}
+  .stats-row dd{font-size:.85rem}
+  .stats-row strong{display:block;margin:0 0 4px}
+  .btns .btn{width:100%;padding-inline:16px}
+  .row{grid-template-columns:40px minmax(0,1fr)}
+  .chip{white-space:normal}
+}
+.price-note { display: block; font-size: .85rem; line-height: 1.6; margin: .3em 0 .5em; font-family: inherit; }
