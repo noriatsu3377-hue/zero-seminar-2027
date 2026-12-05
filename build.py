@@ -517,7 +517,8 @@ def build_detail(s):
     <h2>講師紹介</h2>
     <p class="name">{E(INS['name'])}</p>
     <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
-    <p>{('<span class="draft-wait">【原口さんの言葉が入ります：なぜこの講座を作ったか（確認待ち）】</span>' if dr else E(c["why"]))}</p>
+    <p>{(E(dr['why_haraguchi']) if dr.get('why_haraguchi') else '<span class="draft-wait">【原口さんの言葉が入ります：なぜこの講座を作ったか（確認待ち）】</span>') if dr else E(c["why"])}</p>
+    {('<p>' + E(dr['practice_value']) + '</p>') if dr and dr.get('practice_value') else ''}
     <p class="lp-sub">民間資格：{E(certs)}。<a href="{base}#instructor">詳しいプロフィール</a></p>
   </div>
 </div></section>
