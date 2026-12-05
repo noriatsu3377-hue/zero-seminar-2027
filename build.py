@@ -553,7 +553,7 @@ def build_detail(s):
         rl += f'<a href="{base}seminars/{x["slug"]}/"><small>{E(x["date"])}{("｜" + note) if note else ""}</small>{E(x["name"])}</a>'
     tail = '' if can_apply(s) else ('受付開始のご案内を公式LINEでお届けします。' if st == 'before' else '次回のご案内を公式LINEでお届けします。')
     out += f'''<section class="{section_class()} lp-sec lp-center lp-final"><div class="wrap narrow">
-  {('<p class="final-pain">' + E(dr['pains'][0]) + '。</p><h2>' + E(dr['closing']) + '</h2>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
+  {('<h2>' + E(dr['closing']) + '</h2>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
   <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("。" + tail) if tail else ""}</p>
   <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールを見る</a></div>
 </div>
