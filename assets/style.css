@@ -478,3 +478,9 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 @media (max-width:860px){.sched .row{grid-template-columns:1fr}.sched .row .go{margin-top:6px}}
 .sched .row>*{grid-column:auto!important;grid-row:auto!important}
 @media (max-width:960px){.sched .row{grid-template-columns:1fr!important}.sched .row .go{margin-top:6px}}
+/* 原稿反映（2026-12-05） */
+.fv-desc{margin:-8px 0 16px;color:var(--text);font-size:.95rem;line-height:1.8;max-width:640px}
+.practice-value{margin-top:14px;padding:14px 16px;border-left:2px solid var(--gold);font-size:.95rem}
+.practice-value strong{color:var(--gold);font-weight:500}
+.sec-ivory .practice-value{border-color:#745a30}.sec-ivory .practice-value strong{color:#745a30}
+.overview li{margin-bottom:4px}
