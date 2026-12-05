@@ -55,6 +55,12 @@ def cta(s, base, cls='btn solid', short=False):
     return line_button(base, label, cls)
 
 
+def BR(t):
+    """FV・強調文・最後の案内：文末の句点を外し、文の区切りは改行で表す。"""
+    parts = [p for p in str(t).split('。') if p.strip()]
+    return '<br>'.join(E(p) for p in parts)
+
+
 def mid_cta(s, base):
     st = s.get('status', 'before')
     if can_apply(s):
@@ -107,7 +113,7 @@ def head(title, desc, base):
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@500;700&display=swap">
 <link rel="stylesheet" href="{base}assets/style.css?v={ASSET_VERSIONS["style.css"]}">
 <script src="{base}assets/main.js?v={ASSET_VERSIONS["main.js"]}" defer></script>
 </head>
@@ -244,7 +250,7 @@ def build_index():
   <div class="wrap">
     <p class="fv-who">トレーナー・セラピストなど、身体に関わる専門職の方へ</p>
     <h1>{E(TOP['headline'])}</h1>
-    <p class="hero-sub">{E(TOP['sub'])}</p>
+    <p class="hero-sub">{BR(TOP['sub'])}</p>
     <ul class="hero-facts">
       <li>全12講座</li><li>東京中心（7月合宿は開催地未定）</li>
       <li>毎月1講座</li><li>評価→介入→再評価</li>
@@ -259,7 +265,7 @@ def build_index():
 
 <section id="learning" class="{section_class()}">
   <div class="wrap">
-    <h2>技術は学んだ。でも、目の前のお客様に何を選ぶか迷う。</h2>
+    <h2>技術は学んだ<br>でも、目の前のお客様に何を選ぶか迷う</h2>
     <p class="lead">ZERO式の12講座は、すべて「評価 → 介入 → 再評価」の同じ流れで組み立てています。今の現場で深めたいテーマから選べます。</p>
     <div class="feature-cards">
       <article><h3>評価から始める</h3><p>触る前に確かめ、行った後に比べる練習を、どの講座でも行います。</p></article>
@@ -325,7 +331,7 @@ def build_index():
 
 <section class="{section_class()} line-cta">
   <div class="wrap narrow">
-    <h2>受付開始のお知らせは、公式LINEから。</h2>
+    <h2>受付開始のお知らせは<br>公式LINEから</h2>
     <p class="lead">{'現在、2027年の講座はすべて受付前です。' if all(x.get('status','before')=='before' for x in SEMS) else '受付中の講座は各詳細ページからお申し込みいただけます。'}受付開始のご案内を公式LINEでお届けします。</p>
     <div class="btns">{line_button(base)}</div>
   </div>
@@ -494,7 +500,7 @@ def build_detail(s):
 '''
     dr = (DRAFT or CONFIRMED).get('courses', {}).get(s['slug'])
     if dr:
-        out = out.replace(f'<p class="fv-promise">{E(c["promise"])}</p>', f'<p class="fv-promise">{E(dr["headline"])}</p><p class="fv-desc">{E(dr["desc"])}</p>')
+        out = out.replace(f'<p class="fv-promise">{E(c["promise"])}</p>', f'<p class="fv-promise">{E(dr["headline"])}</p><p class="fv-desc">{BR(dr["desc"])}</p>')
         out += draft_sections(s, base, dr, section_class)
     steps = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(c['steps'], 1))
     ben = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in c['benefits'])
@@ -551,7 +557,7 @@ def build_detail(s):
   <div>
     <h2>{'なぜ、この講座を作ったか' if wh else '講師紹介'}</h2>
     {wh_html}
-    {('<p class="practice-value"><strong>実技で大切にしていること</strong><br>' + E(dr['practice_value']) + '</p>') if dr and dr.get('practice_value') else ''}
+    {('<p class="practice-value"><strong>実技で大切にしていること</strong><br>' + BR(dr['practice_value']) + '</p>') if dr and dr.get('practice_value') else ''}
     <p class="name">{E(INS['name'])}</p>
     <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
     <p class="lp-sub">民間資格：{E(certs)}。<a href="{base}#instructor">詳しいプロフィール</a></p>
@@ -593,8 +599,8 @@ def build_detail(s):
         rl += f'<a href="{base}seminars/{x["slug"]}/"><small>{E(x["date"])}{("｜" + note) if note else ""}</small>{E(x["name"])}</a>'
     tail = '' if can_apply(s) else ('受付開始のご案内を公式LINEでお届けします。' if st == 'before' else '次回のご案内を公式LINEでお届けします。')
     out += f'''<section class="{section_class()} lp-sec lp-center lp-final"><div class="wrap narrow">
-  {('<h2>' + E(dr['closing'][0]) + '</h2><p class="lead">' + E(dr['closing'][1]) + '</p>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
-  <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("。" + tail) if tail else ""}</p>
+  {('<h2>' + E(dr['closing'][0]) + '</h2><p class="lead">' + BR(dr['closing'][1]) + '</p>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
+  <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("<br>" + BR(tail)) if tail else ""}</p>
   <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールを見る</a></div>
 </div>
 <div class="wrap" style="margin-top:48px;text-align:left"><h3>関連する講座</h3><div class="related">{rl}</div>
