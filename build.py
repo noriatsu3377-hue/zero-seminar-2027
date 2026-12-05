@@ -539,7 +539,7 @@ def build_detail(s):
     fold_rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k in ('payment', 'cancel'))
     out += f'''<section id="outline" class="{section_class()} lp-sec"><div class="wrap narrow">
   <h2>受講料と開催概要</h2>
-  <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline">ZERO MEMBERS有料会員は、通常受講料の15％OFF。<a href="{base}#members">会員特典について</a></p></div>
+  <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline">ZERO MEMBERS有料会員は、{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF。<a href="{base}#members">会員特典について</a></p></div>
   <table class="outline">
     <tr><th scope="row">日程</th><td>{E(s['date'])}</td></tr>
     <tr><th scope="row">開催地</th><td>{E(s['place'])}</td></tr>
