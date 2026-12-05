@@ -384,6 +384,33 @@ def draft_sections(s, base, dr, section_class):
 
 
 
+def _bigrams(t):
+    import re as _re
+    t = _re.sub(r'[、。・：（）()／/→\s]', '', t)
+    return {t[i:i + 2] for i in range(len(t) - 1)}
+
+
+def uncovered_items(s):
+    """講義・実技一覧のうち、時間順カリキュラムに含まれていない項目だけを返す（重複表示を避ける）。"""
+    cur = s.get('curriculum') or {}
+    blocks = cur.get('chapters', []) + cur.get('days', [])
+    covered = _bigrams(' '.join(b['title'] + ' ' + ' '.join(b['items']) for b in blocks))
+    import re as _re
+    titles = []
+    for bl in blocks:
+        core = _re.sub(r'^(DAY ?\d+[｜：:]\s*)?(\d+．)?', '', bl['title'])
+        core = _re.sub(r'（[^）]*）', '', core).split('：')[0].strip()
+        if core: titles.append(core)
+        titles.extend(it for it in bl['items'] if len(it) <= 14)
+    out = []
+    for x in s.get('lecture', []) + s.get('practice', []):
+        g = _bigrams(x)
+        by_title = any(core and all(p and p in x for p in core.split('・')) for core in titles)
+        if g and not by_title and len(g & covered) / len(g) < 0.5 and x not in out:
+            out.append(x)
+    return out
+
+
 def curriculum_html(s, flat=False):
     li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
     cur = s.get('curriculum')
@@ -487,14 +514,14 @@ def build_detail(s):
         summary = (f'<div class="two-col"><div><h3>講義</h3><ul class="dots">{li(lec[:3])}</ul></div>'
                    f'<div><h3>実技</h3><ul class="dots">{li(prac[:3])}</ul></div></div>')
     full = ''
-    if lec[3:] or prac[3:]:
-        full += (f'<div class="two-col"><div><h4>講義（すべて）</h4><ul class="dots">{li(lec)}</ul></div>'
-                 f'<div><h4>実技（すべて）</h4><ul class="dots">{li(prac)}</ul></div></div>')
     if cur.get('reference'):
         summary += '<p class="ref-note">募集資料にもとづく予定の内容です。2027年の内容は確定後に更新します。</p>'
     if cur.get('plan'):
         summary += '<p class="ref-note">2027年の予定にもとづく内容です。</p>'
-    full += '<h4>カリキュラム</h4>' + curriculum_html(s, flat=True)
+    full += '<h4>カリキュラム（時間順）</h4>' + curriculum_html(s, flat=True)
+    extra_items = cur.get('also', [])  # 講義・実技一覧のうち時間順カリキュラムにない項目（講座ごとに確認して選んだもの）
+    if extra_items:
+        full += f'<h4>このほかに扱う内容</h4><p class="ref-note">時間帯は当日の進行に合わせます。</p><ul class="dots">{li(extra_items)}</ul>'
     if s.get('goals'):
         full += f'<h4 id="goals">学習目標</h4><ul class="checks">{li(s["goals"])}</ul>'
     history = ''
