@@ -43,7 +43,7 @@
 
   // ページ内の申込ボタンが見えている間は、画面下の固定ボタンを隠す（重なり防止）
   var sticky = document.querySelector('.sticky-cta');
-  var inPage = document.querySelectorAll('.lp-fv .btns, .lp-mid, .lp-final .btns, .hero .btns, .line-cta .btns');
+  var inPage = document.querySelectorAll('.lp-fv, .hero, .lp-mid, .lp-final .btns, .line-cta .btns');
   if (sticky && inPage.length && 'IntersectionObserver' in window) {
     var seen = new Set();
     var ctaObserver = new IntersectionObserver(function (es) {

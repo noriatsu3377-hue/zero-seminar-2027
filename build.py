@@ -7,6 +7,7 @@
 /seminars/<slug>/ に直接アクセス・再読み込みしても 404 にならない。
 """
 import json
+import re
 import html
 import os
 import hashlib
@@ -57,8 +58,8 @@ def cta(s, base, cls='btn solid', short=False):
 
 def BR(t):
     """FV・強調文・最後の案内：文末の句点を外し、文の区切りは改行で表す。"""
-    parts = [p for p in str(t).split('。') if p.strip()]
-    return '<br>'.join(E(p) for p in parts)
+    parts = [p for p in str(t).replace('｜', '。').split('。') if p.strip()]
+    return ''.join(f'<span class="ln">{E(p)}</span>' for p in parts) if '｜' in str(t) else '<br>'.join(E(p) for p in parts)
 
 
 def mid_cta(s, base):
@@ -241,24 +242,23 @@ def build_index():
     certs = ''.join(f'<li>{E(c)}</li>' for c in INS['certs_private'])
     trains = ''.join(f'<li>{E(c)}</li>' for c in INS['trainings'])
     acts = ''.join(f'<li>{E(c)}</li>' for c in INS['activities'])
-    out = head('ZERO式 2027 年間セミナー｜' + TOP['headline'],
+    out = head('ZERO式 2027 年間セミナー｜' + TOP['headline'].replace('｜', ' '),
                'トレーナー・セラピストのためのZERO式セミナー。2027年は東京を中心に、手・足の入門講座からZERO式-ヘッドコンディショニング極、関節調整法、ZERO RECOVERYまで、毎月1講座を開催します。', base)
     out += f'''<main id="main">
 <section class="{section_class()} hero">
   <div class="hero-photo" style="background-image:url('images/hero-assessment.jpg')" role="img" aria-label="受講者の肩まわりを評価する講師・原口慶篤"></div>
   <div class="hero-grad" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="fv-who">トレーナー・セラピストなど、身体に関わる専門職の方へ</p>
-    <h1>{E(TOP['headline'])}</h1>
-    <p class="hero-sub">{BR(TOP['sub'])}</p>
+    <p class="fv-who">{BR(TOP['sub'])}</p>
+    <h1 class="hero-head">{BR(TOP['headline'])}</h1>
     <ul class="hero-facts">
-      <li>全12講座</li><li>東京中心（7月合宿は開催地未定）</li>
+      <li>東京中心（7月合宿は開催地未定）</li>
       <li>毎月1講座</li><li>評価→介入→再評価</li>
     </ul>
-    <div class="btns">
-      <a class="btn solid" href="#schedule">{E(TOP['cta'])}</a>{''.join(f'<a class="btn" href="seminars/{x["slug"]}/">受付中：{E(x["name"])}の詳細を見る</a>' for x in open_courses)}
-      {line_button(base, "公式LINEで受付案内を受け取る", "btn")}
+    <div class="btns fv-cta">
+      <a class="btn solid" href="#schedule">{E(TOP['cta'])}</a>
     </div>
+    <p class="fv-sublinks">{''.join(f'<a href="seminars/{x["slug"]}/">受付中：{E(x["name"])}の詳細を見る</a>' for x in open_courses)}{('<a href="' + E(SITE['line_url']) + '" rel="noopener">公式LINEで受付案内を受け取る</a>') if SITE['line_url'] else ''}</p>
   </div>
   <button class="motion-toggle" type="button" aria-pressed="false">背景の動きを停止</button>
 </section>
@@ -482,25 +482,48 @@ def build_detail(s):
     price_note_html = f'<small class="price-note">{E(price_note)}</small>' if price_note else ''
     cur = s.get('curriculum') or {}
 
+    dr = (DRAFT or CONFIRMED).get('courses', {}).get(s['slug'])
+    head_html = BR(dr['headline']) if dr else E(c['promise'])
+    desc_html = f'<p class="fv-desc">{BR(dr["desc"])}</p>' if dr else ''
+    who = BR(dr['fv_target']) if dr and dr.get('fv_target') else BR(s['target'].replace('など、', 'など｜') + 'へ')
+    cond = s['condition']
+    if cond.startswith('なし'):
+        cond_chip = ''
+    elif cond.startswith('事前の受講条件なし') or '修了' in s['target']:
+        m2 = re.search(r'\d日間とも参加できる方', cond)
+        cond_chip = f'<li class="chip-cond">{m2.group(0)}</li>' if m2 else ''
+    elif re.fullmatch(r'\d日間とも参加できる方', cond):
+        cond_chip = f'<li class="chip-cond">{E(cond)}</li>'
+    else:
+        cond_chip = f'<li class="chip-cond">受講条件：{E(cond)}</li>'
+    if can_apply(s):
+        dl = o.get('deadline', '')
+        dl_short = re.sub(r'（[^）]*）$', '', dl)
+        state_html = f'<p class="fv-status"><span class="fv-dot is-open" aria-hidden="true"></span>受付中{("｜申込期限 " + E(dl_short)) if dl_short else ""}</p>'
+    else:
+        nxt = '受付開始は公式LINEでお知らせします' if st == 'before' else '次回のご案内は公式LINEでお知らせします'
+        state_html = f'<p class="fv-status"><span class="fv-dot" aria-hidden="true"></span>{E(status(s)).replace("（", "｜").replace("）", "")}</p>'
+    fv_cta = cta(s, base, short=True) if can_apply(s) else cta(s, base)
     out += f'''<main id="main">
 <section class="{section_class()} lp-fv">
   <div class="lp-fv-bg" style="background-image:url('{base}{quote(s['image'])}')" role="img" aria-label="{E(s['image_alt'])}"></div>
   <div class="lp-fv-grad" aria-hidden="true"></div>
-  <div class="wrap">
-    <p class="crumb"><a href="{base}">ZERO式 2027</a> ／ {s['month']}月の講座</p>
-    <p class="fv-who">{E(s['target'])}へ</p>
-    <h1>{E(s['name']).replace('式-', '式-<wbr>').replace(' ', ' <wbr>')}</h1>
-    <p class="fv-promise">{E(c['promise'])}</p>
-    <ul class="chips">{chip_html}</ul>
-    {state}
-    <p class="fv-price">{E(price_main)}</p>
-    <div class="btns">{cta_main}</div>
+  <div class="wrap fv-wrap">
+    <div class="fv-core">
+      <p class="fv-who">{who}</p>
+      <h1><span class="fv-name">{E(s['name']).replace('式-', '式-<wbr>').replace(' ', ' <wbr>')}</span><span class="fv-head">{head_html}</span></h1>
+      {desc_html}
+    </div>
+    <div class="fv-facts">
+      <ul class="chips">{chip_html}{cond_chip}</ul>
+      {state_html}
+      <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
+      <div class="btns fv-cta">{fv_cta}</div>
+    </div>
   </div>
 </section>
 '''
-    dr = (DRAFT or CONFIRMED).get('courses', {}).get(s['slug'])
     if dr:
-        out = out.replace(f'<p class="fv-promise">{E(c["promise"])}</p>', f'<p class="fv-promise">{E(dr["headline"])}</p><p class="fv-desc">{BR(dr["desc"])}</p>')
         out += draft_sections(s, base, dr, section_class)
     steps = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(c['steps'], 1))
     ben = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in c['benefits'])

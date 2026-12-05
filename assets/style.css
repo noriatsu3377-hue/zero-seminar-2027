@@ -490,3 +490,39 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 @media (max-width:720px){.lp-fv .wrap{padding-block:40px 28px}}
 @media (prefers-reduced-motion:reduce){.sticky-cta.is-hidden{transition:none}}
 .lp-fv h1,.hero h1{font-weight:700}
+/* FV（2026-12-06）：講座の意味 → 判断材料 → 行動 の3まとまり */
+.lp-fv{min-height:0;align-items:flex-end}
+.lp-fv .wrap.fv-wrap{padding-block:40px 36px;display:grid;gap:18px;max-width:760px;margin-left:max(20px,calc((100% - 1120px)/2))}
+.lp-fv-grad{background:linear-gradient(180deg,rgba(11,11,10,.40) 0%,rgba(11,11,10,.72) 35%,rgba(11,11,10,.90) 70%,rgba(11,11,10,.96) 100%)}
+.fv-core .fv-who{color:var(--gold);font-size:.9rem;letter-spacing:.04em;margin:0 0 10px;line-height:1.6}
+.lp-fv h1{margin:0;font-weight:700}
+.fv-name{display:block;font-family:var(--serif);font-size:clamp(1rem,2.6vw,1.2rem);font-weight:700;color:var(--ivory);letter-spacing:.04em;line-height:1.5;margin-bottom:8px;word-break:auto-phrase}
+.fv-head{display:block;font-family:var(--serif);font-size:clamp(1.5rem,5.6vw,2.4rem);font-weight:700;color:#fff;line-height:1.45;word-break:auto-phrase}
+.lp-fv .fv-desc{margin:12px 0 0;color:#efe9df;font-size:1rem;line-height:1.8}
+.fv-facts{background:rgba(11,11,10,.78);border:1px solid var(--gold-soft);border-radius:var(--radius);padding:14px 14px 16px}
+.fv-facts .chips{margin:0 0 10px}
+.fv-facts .chips li{background:transparent;border-color:rgba(236,231,222,.45);color:#f4efe6;font-size:.85rem}
+.fv-facts .chips li.chip-cond{border-color:var(--gold);color:var(--gold)}
+.fv-status{margin:0 0 6px;font-size:.92rem;color:#f4efe6;line-height:1.6}
+.fv-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9a948a;margin-right:8px;vertical-align:middle}
+.fv-dot.is-open{background:var(--gold)}
+.fv-facts .fv-price{margin:0 0 12px;font-size:1.15rem;font-weight:500;color:#fff}
+.fv-cta{margin:0}
+.fv-cta .btn{width:100%;max-width:420px}
+.hero .hero-head{font-weight:700;font-size:clamp(1.55rem,5.8vw,2.6rem);line-height:1.45;word-break:auto-phrase}
+.hero .fv-who{color:var(--gold);font-size:.95rem;margin:0 0 10px}
+.fv-sublinks{display:flex;flex-direction:column;gap:6px;margin:12px 0 0;font-size:.92rem}
+.fv-sublinks a{color:#f4efe6;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:720px){.lp-fv .wrap.fv-wrap{padding-block:24px 28px;margin-left:auto}}
+@media (max-width:720px){.hero .hero-head{font-size:clamp(1.3rem,5.9vw,1.6rem)}.fv-head{font-size:clamp(1.35rem,6.4vw,1.7rem)}.lp-fv .wrap.fv-wrap{padding-block:20px 20px}}
+@media (max-width:720px){.hero .hero-head{font-size:clamp(1.22rem,5.3vw,1.5rem)}}
+.ln{display:block}
+.fv-price small{display:block;font-size:.82rem;font-weight:400;color:#e8e2d8;margin-top:2px}
+/* 文字が重なる位置の重ねを濃く（WCAGの比率を満たすため） */
+.lp-fv-grad{background:linear-gradient(180deg,rgba(11,11,10,.30) 0%,rgba(11,11,10,.55) 18%,rgba(11,11,10,.90) 30%,rgba(11,11,10,.95) 100%)}
+@media (min-width:721px){.lp-fv-grad{background:linear-gradient(90deg,rgba(11,11,10,.93) 0%,rgba(11,11,10,.90) 50%,rgba(11,11,10,.45) 78%,rgba(11,11,10,.30) 100%)}}
+.lp-fv .fv-who,.hero .fv-who{display:inline-block;background:rgba(11,11,10,.95);padding:3px 10px;border-radius:2px}
+.lp-fv .fv-who .ln,.hero .fv-who .ln{display:block}
+.hero-photo::after{background:linear-gradient(90deg,rgba(11,11,10,.92) 0%,rgba(11,11,10,.7) 45%,rgba(11,11,10,.25) 100%),linear-gradient(0deg,rgba(11,11,10,.92) 0%,rgba(11,11,10,.85) 45%,transparent 75%)}
+.fv-name{font-size:clamp(1.2rem,2.6vw,1.3rem)}
+.fv-facts{background:rgba(11,11,10,.92)}
