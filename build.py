@@ -346,6 +346,7 @@ def related_note(cur, x):
 COPY = json.load(open(os.path.join(ROOT, 'data', 'lp_copy.json'), encoding='utf-8'))
 # 原稿案プレビュー：ZERO_DRAFT=原稿案JSON、ZERO_OUT=出力先（公開リポジトリの外）。未設定なら公開版をそのまま生成する。
 DRAFT = json.load(open(os.environ['ZERO_DRAFT'], encoding='utf-8')) if os.environ.get('ZERO_DRAFT') else None
+CONFIRMED = json.load(open(os.path.join(ROOT, 'data', 'lp_confirmed.json'), encoding='utf-8'))
 OUT = os.environ.get('ZERO_OUT', ROOT)
 
 
@@ -461,7 +462,7 @@ def build_detail(s):
   </div>
 </section>
 '''
-    dr = (DRAFT or {}).get('courses', {}).get(s['slug'])
+    dr = (DRAFT or CONFIRMED).get('courses', {}).get(s['slug'])
     if dr:
         out = out.replace(E(c['promise']), E(dr['headline']))
         out += draft_sections(s, base, dr, section_class)
