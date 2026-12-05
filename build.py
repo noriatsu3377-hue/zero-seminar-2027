@@ -236,15 +236,14 @@ def build_index():
   <div class="hero-grad" aria-hidden="true"></div>
   <div class="wrap">
     <p class="fv-who">トレーナー・セラピストなど、身体に関わる専門職の方へ</p>
-    <h1>東京から、<br>ZERO式を学ぶ一年。</h1>
-    <p class="hero-sub">「触れる手」をつくる入門講座から、ZERO式の技術を統合する上位講座まで。</p>
+    <h1>{E(DRAFT['top']['headline']) if DRAFT else '東京から、<br>ZERO式を学ぶ一年。'}</h1>
+    <p class="hero-sub">{E(DRAFT['top']['sub']) if DRAFT else '「触れる手」をつくる入門講座から、ZERO式の技術を統合する上位講座まで。'}</p>
     <ul class="hero-facts">
       <li>全12講座</li><li>東京中心（7月合宿は開催地未定）</li>
       <li>毎月1講座</li><li>評価→介入→再評価</li>
     </ul>
     <div class="btns">
-      {open_ctas}
-      <a class="btn solid" href="#schedule">年間スケジュールを見る</a>
+      {('<a class="btn solid" href="#schedule">' + E(DRAFT['top']['cta']) + '</a>' + ''.join(f'<a class="btn" href="seminars/{x["slug"]}/">受付中：{E(x["name"])}の詳細</a>' for x in open_courses)) if DRAFT else (open_ctas + '<a class="btn solid" href="#schedule">年間スケジュールを見る</a>')}
       {line_button(base, "公式LINEで受付案内を受け取る", "btn")}
     </div>
   </div>
@@ -333,7 +332,7 @@ def build_index():
 </main>
 '''
     out += foot(base, f'<a class="btn" href="#schedule">年間日程</a>{line_button(base, "LINE受付案内")}')
-    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write('\n'.join(line.rstrip() for line in out.split('\n')))
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write('\n'.join(line.rstrip() for line in out.split('\n')))
 
 
 def related_note(cur, x):
@@ -345,6 +344,41 @@ def related_note(cur, x):
 
 
 COPY = json.load(open(os.path.join(ROOT, 'data', 'lp_copy.json'), encoding='utf-8'))
+# 原稿案プレビュー：ZERO_DRAFT=原稿案JSON、ZERO_OUT=出力先（公開リポジトリの外）。未設定なら公開版をそのまま生成する。
+DRAFT = json.load(open(os.environ['ZERO_DRAFT'], encoding='utf-8')) if os.environ.get('ZERO_DRAFT') else None
+OUT = os.environ.get('ZERO_OUT', ROOT)
+
+
+def draft_sections(s, base, dr, section_class):
+    li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
+    learn = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(dr['learn'], 1))
+    scenes = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in dr['scenes'])
+    aim = ''.join(f'<li><span class="b">{E(a)}</span><span class="arrow" aria-hidden="true">→</span><span class="a">{E(b)}</span></li>' for a, b in dr['aim'])
+    return f'''<section class="{section_class()} lp-sec"><div class="wrap narrow">
+  <h2>こんな迷いはありませんか？</h2>
+  <ul class="pains">{li(dr['pains'])}</ul>
+</div></section>
+<section class="{section_class()} lp-sec lp-center"><div class="wrap narrow">
+  <h2>なぜ、この技術を学ぶのか</h2>
+  <p class="lead">{E(dr['why_need'])}</p>
+</div></section>
+<section class="{section_class()} lp-sec"><div class="wrap">
+  <h2>講座での学び方</h2>
+  <ol class="lp-steps steps-diagram">{learn}</ol>
+</div></section>
+<section class="{section_class()} lp-sec"><div class="wrap">
+  <h2>こんな相談・場面に活かす</h2>
+  <ul class="benefits feature-cards">{scenes}</ul>
+  <p class="note">{E(dr['scope'])}</p>
+</div></section>
+<section class="{section_class()} lp-sec"><div class="wrap narrow">
+  <h2>受講後に目指す実践</h2>
+  <ul class="change">{aim}</ul>
+  <p class="note">※講座で目指す到達目標です。施術の効果を保証するものではありません。</p>
+  {mid_cta(s, base)}
+</div></section>
+'''
+
 
 
 def curriculum_html(s, flat=False):
@@ -427,9 +461,14 @@ def build_detail(s):
   </div>
 </section>
 '''
+    dr = (DRAFT or {}).get('courses', {}).get(s['slug'])
+    if dr:
+        out = out.replace(E(c['promise']), E(dr['headline']))
+        out += draft_sections(s, base, dr, section_class)
     steps = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(c['steps'], 1))
     ben = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in c['benefits'])
-    out += f'''<section class="{section_class()} lp-sec"><div class="wrap fade">
+    if not dr:
+      out += f'''<section class="{section_class()} lp-sec"><div class="wrap fade">
   <h2>できるようになること</h2>
   <ul class="benefits feature-cards">{ben}</ul>
   <p class="note">※講座で扱う範囲を示すものです。施術の効果を保証するものではありません。</p>
@@ -478,7 +517,7 @@ def build_detail(s):
     <h2>講師紹介</h2>
     <p class="name">{E(INS['name'])}</p>
     <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
-    <p>{E(c["why"])}</p>
+    <p>{('<span class="draft-wait">【原口さんの言葉が入ります：なぜこの講座を作ったか（確認待ち）】</span>' if dr else E(c["why"]))}</p>
     <p class="lp-sub">民間資格：{E(certs)}。<a href="{base}#instructor">詳しいプロフィール</a></p>
   </div>
 </div></section>
@@ -514,7 +553,7 @@ def build_detail(s):
         rl += f'<a href="{base}seminars/{x["slug"]}/"><small>{E(x["date"])}{("｜" + note) if note else ""}</small>{E(x["name"])}</a>'
     tail = '' if can_apply(s) else ('受付開始のご案内を公式LINEでお届けします。' if st == 'before' else '次回のご案内を公式LINEでお届けします。')
     out += f'''<section class="{section_class()} lp-sec lp-center lp-final"><div class="wrap narrow">
-  <h2>{E(c['promise'])}</h2>
+  {('<p class="final-pain">' + E(dr['pains'][0]) + '。</p><h2>' + E(dr['closing']) + '</h2>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
   <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("。" + tail) if tail else ""}</p>
   <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールを見る</a></div>
 </div>
@@ -525,7 +564,7 @@ def build_detail(s):
 '''
     sticky_right = cta(s, base, short=True) if can_apply(s) else line_button(base, 'LINE受付案内' if st == 'before' else 'LINE次回案内')
     out += foot(base, f'<a class="btn" href="{base}#schedule">年間日程</a>{sticky_right}')
-    d = os.path.join(ROOT, 'seminars', s['slug'])
+    d = os.path.join(OUT, 'seminars', s['slug'])
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write('\n'.join(line.rstrip() for line in out.split('\n')))
 
@@ -550,7 +589,7 @@ def build_terms():
     body = ''.join(f'<h2>{E(t)}</h2><ul class="dots">' + ''.join(f'<li>{E(x)}</li>' for x in xs) + '</ul>' for t, xs in TERMS)
     out += f'<main id="main"><section class="sec-ivory"><div class="wrap narrow"><h1>利用規約・キャンセルポリシー</h1>{body}<p>2026年11月 制定</p></div></section></main>\n'
     out += foot(base, line_button(base, 'LINEで問い合わせる'))
-    d = os.path.join(ROOT, 'terms')
+    d = os.path.join(OUT, 'terms')
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(out)
 
