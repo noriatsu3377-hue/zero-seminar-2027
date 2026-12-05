@@ -55,13 +55,22 @@ def cta(s, base, cls='btn solid', short=False):
     return line_button(base, label, cls)
 
 
+def mid_cta(s, base):
+    st = s.get('status', 'before')
+    if can_apply(s):
+        return f'<div class="btns lp-mid">{cta(s, base)}</div>'
+    if st == 'before':
+        return f'<div class="btns lp-mid">{line_button(base)}</div>'
+    return (f'<div class="lp-mid closed-box"><p><strong>この講座の受付は終了しました。</strong></p>'
+            f'<div class="btns">{line_button(base, "公式LINEで次回の案内を受け取る")}</div></div>')
+
+
 def members_box(base, full=True):
     """ZERO MEMBERS 有料会員特典（2027年）。料金表や会員価格の金額は載せない。"""
     if not full:
         return (f'<p class="members-note"><strong>ZERO MEMBERS 有料会員特典：</strong>有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。'
                 f'割引対象外のお申し込みは通常価格です。<a href="{base}#members">会員特典について</a></p>')
     return f'''<div id="members" class="members fade">
-  <p class="eyebrow">MEMBERS</p>
   <h3>ZERO MEMBERS 有料会員特典</h3>
   <div class="members-compare" role="list">
     <div class="mc" role="listitem"><span class="mc-who">一般の方</span><span class="mc-what">通常受講料</span></div>
@@ -168,7 +177,6 @@ def now_open(base):
         items = f'<div class="no-item"><p class="no-date">現在、受付中の講座はありません。受付開始は公式LINEでお知らせします。</p><div class="btns">{line_button(base)}</div></div>'
     return f'''<section class="now-open" id="now-open" aria-labelledby="now-open-h">
   <div class="wrap">
-    <p class="eyebrow">NOW OPEN</p>
     <h2 id="now-open-h">受付中の講座</h2>
     {items}
   </div>
@@ -202,17 +210,17 @@ def build_index():
 
     rows = ''
     for s in SEMS:
-        place_cls = 'chip place-kochi' if s['place'] != '東京' else 'chip'
+        st = s.get('status', 'before')
+        cond = s['condition']
+        cond_html = '' if cond.startswith('なし') else f'<span class="req">受講条件：{E(cond)}</span>'
         rows += f'''<div class="row">
-  <div class="m">{s['month']:02d}</div>
+  <div class="m">{s['month']}月</div>
   <div class="d">{E(s['date'])}</div>
-  <div class="t"><a href="seminars/{s['slug']}/" aria-label="{E(s['name'])}の詳細ページ">{E(s['name'])}</a><small>{E(s['format'])}｜受講条件：{E(s['condition'])}</small></div>
-  <div class="s"><span class="{place_cls}">{E(s['place'])}</span> <span class="chip status">{E(RELEASE_OF[s['slug']]['month'])}受付開始</span></div>
+  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(s['catch'])}</small>{cond_html}</div>
+  <div class="s"><span class="chip">{E(s['place'])}</span> <span class="chip">{E(s['format'])}</span> <span class="chip status st-{st}">{E(status(s))}</span></div>
+  <div class="go"><a class="btn" href="seminars/{s['slug']}/" aria-label="{E(s['name'])}の詳細を見る">詳細を見る</a></div>
 </div>
 '''
-    cards = '\n'.join(card(s, base) for s in SEMS)
-    month_opts = ''.join(f'<option value="{s["month"]}">{s["month"]}月：{E(s["name"])}</option>' for s in SEMS)
-    topic_btns = ''.join(f'<button type="button" class="topic" aria-pressed="false" data-topic="{E(t)}">{E(t)}</button>' for t in SITE['topics'])
     rel = ''
     for r in SITE['release']:
         rel += f'<div class="rel"><div class="when">{E(r["month"])}</div><div>{E(r["label"])}</div></div>'
@@ -227,7 +235,7 @@ def build_index():
   <div class="hero-photo" style="background-image:url('images/hero-assessment.jpg')" role="img" aria-label="受講者の肩まわりを評価する講師・原口慶篤"></div>
   <div class="hero-grad" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="hero-year">ZERO SEMINAR 2027</p>
+    <p class="fv-who">トレーナー・セラピストなど、身体に関わる専門職の方へ</p>
     <h1>東京から、<br>ZERO式を学ぶ一年。</h1>
     <p class="hero-sub">「触れる手」をつくる入門講座から、ZERO式の技術を統合する上位講座まで。</p>
     <ul class="hero-facts">
@@ -247,7 +255,6 @@ def build_index():
 
 <section id="learning" class="{section_class()}">
   <div class="wrap">
-    <p class="eyebrow">LEARNING PATH</p>
     <h2>ZERO式で学べること</h2>
     <div class="feature-cards">
       <article><h3>評価→介入→再評価で組み立てる</h3><p>すべての講座を、同じ流れで組み立てています。</p></article>
@@ -255,49 +262,23 @@ def build_index():
       <article><h3>目的に合わせて選べる</h3><p>すべてを順番に受講する必要はありません。受講条件は各講座でご確認ください。</p></article>
     </div>
     <div class="steps">
-      <div class="step fade"><div class="lv">STEP 1｜入門</div><h3>手・足をつくる</h3><p>ZERO式-ハンドベースコンディショニング／ZERO式-フットベースコンディショニング。受講条件なし。</p></div>
-      <div class="step fade"><div class="lv">STEP 2｜基幹</div><h3>ZERO式-ヘッドコンディショニング極</h3><p>ZERO式の中心となる技術。受講条件なし。</p></div>
-      <div class="step fade"><div class="lv">STEP 3｜応用・上位</div><h3>姿勢・経絡・関節・内臓</h3><p>美姿勢、経絡ストレッチ、関節調整法、内臓調整など。関節調整法ADVANCEはBASIC修了者が対象。</p></div>
-      <div class="step fade"><div class="lv">STEP 4｜統合</div><h3>ZERO RECOVERY</h3><p>ZERO式の技術を統合する最上位講座。ZERO式-ヘッドコンディショニング極の修了者が対象。</p></div>
+      <div class="step fade"><div class="lv">入門</div><h3>手・足をつくる</h3><p>ZERO式-ハンドベースコンディショニング／ZERO式-フットベースコンディショニング。受講条件なし。</p></div>
+      <div class="step fade"><div class="lv">頭部・頸部</div><h3>ZERO式-ヘッドコンディショニング極</h3><p>耳から首の後ろまで、順番の決まったヘッドの手順。受講条件なし。修了するとZERO RECOVERYに進めます。</p></div>
+      <div class="step fade"><div class="lv">応用・上位</div><h3>姿勢・経絡・関節・内臓</h3><p>美姿勢、経絡ストレッチ、関節調整法、内臓調整など。関節調整法ADVANCEはBASIC修了者が対象。</p></div>
+      <div class="step fade"><div class="lv">統合</div><h3>ZERO RECOVERY</h3><p>ZERO式の技術を統合する最上位講座。ZERO式-ヘッドコンディショニング極の修了者が対象。</p></div>
     </div>
     <p class="cond">事前の修了歴が必要な講座：ZERO式-関節調整法 ADVANCE（BASIC修了者）／ZERO式-ZERO RECOVERY 第2期（ZERO式-ヘッドコンディショニング極の修了者）</p>
   </div>
 </section>
 
-<section id="seminars" class="{section_class()}">
-  <div class="wrap">
-    <p class="eyebrow">SEMINARS</p>
-    <h2>2027年の全12講座</h2>
-    <dl class="stats-row"><div><dt>年間の講座数</dt><dd><strong>{len(SEMS)}</strong>講座</dd></div><div><dt>各講座の開催</dt><dd>年<strong>1</strong>回</dd></div><div><dt>講師の現場経験</dt><dd><strong>12</strong>年</dd></div></dl>
-    <div class="common-info">
-      <p><strong>対象：</strong>トレーナー・セラピストなど、身体に関わる専門職の方（受講条件のある講座は各カードに記載）</p>
-      <p><strong>開催情報：</strong>{E(SITE['common_info'])}講座の内容とカリキュラムは「セミナー詳細を見る」からご確認ください。</p>
-      <p><strong>ZERO MEMBERS 有料会員：</strong>受講料の割引があります。<a href="#members">会員特典について</a></p>
-    </div>
-    <form class="filter" aria-label="セミナーの絞り込み" hidden>
-      <div class="filter-row">
-        <label for="f-month">開催月</label>
-        <select id="f-month"><option value="">すべての月</option>{month_opts}</select>
-      </div>
-      <fieldset class="filter-row"><legend>学びたい内容</legend><div class="topic-btns">{topic_btns}</div></fieldset>
-      <div class="filter-foot"><p class="count" role="status" aria-live="polite">全{len(SEMS)}講座を表示中</p><button type="button" class="btn reset">すべて表示に戻す</button></div>
-    </form>
-    <div class="cards">
-{cards}
-    </div>
-    <p class="empty" hidden>条件に合う講座はありません。「すべて表示に戻す」で全講座を表示できます。</p>
-    <p class="note">※カードの写真は過去のセミナーの様子です。</p>
-  </div>
-</section>
-
 <section id="schedule" class="{section_class()}">
+  <span id="seminars" class="anchor-alias" aria-hidden="true"></span>
   <div class="wrap">
-    <p class="eyebrow">2027 SCHEDULE</p>
-    <h2>年間スケジュール</h2>
-    <p class="lead">各講座は年1回、1ヶ月に1講座の開催です。会場は<span class="mk">東京</span>です（7月の合宿のみ開催地未定。決まり次第お知らせします）。</p>
+    <h2>2027年の講座一覧</h2>
+    <p class="lead">トレーナー・セラピストなど、身体に関わる専門職の方へ。各講座は年1回、毎月1講座の開催です。会場は東京です（7月の合宿のみ開催地未定。決まり次第お知らせします）。</p>
     <div class="sched">
 {rows}    </div>
-    <p class="note">※日程は予定です。変更がある場合は公式LINEでお知らせします。</p>
+    <p class="note">※日程は予定です。変更がある場合は公式LINEでお知らせします。料金・定員・カリキュラムは各講座の詳細ページでご確認ください。</p>
   </div>
 </section>
 
@@ -308,7 +289,6 @@ def build_index():
       <figcaption>セミナーでの講義の様子</figcaption>
     </figure>
     <div>
-      <p class="eyebrow">PROFILE</p>
       <h2>{E(INS['name'])}</h2>
       <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
       <p>パーソナルトレーナー・整体師として12年、現場でお客様の身体に向き合ってきました。<br>人体解剖実習には5回参加し、オステオパシーではスラスト（BASIC・ADVANCE）と内臓調整を学んでいます。</p>
@@ -324,10 +304,8 @@ def build_index():
 
 <section id="entry" class="{section_class()}">
   <div class="wrap">
-    <p class="eyebrow">ENTRY</p>
     <h2>受付開始時期と、お申し込みの流れ</h2>
     <p class="lead">各講座の受付は、開催月の2ヶ月前に開始します（例：1月の講座は2026年11月、12月の講座は2027年10月）。受付期間は、受付開始から1週間です（定員に達した場合は、期間内でも締め切ることがあります）。受付開始のお知らせは公式LINEでお届けします。</p>
-    <div class="release">{rel}</div>
     <ol class="flow">
       <li>公式LINEで受付開始の案内を受け取る</li>
       <li>各講座の申込フォームから送信</li>
@@ -338,7 +316,7 @@ def build_index():
 </section>
 
 <section id="faq" class="{section_class()} faq"><div class="wrap narrow">
-  <p class="eyebrow">FAQ</p><h2>よくある質問</h2>
+<h2>よくある質問</h2>
   <details><summary>会場はいつ案内されますか？</summary><p>会場の詳細は、お申し込みの締め切り後、ご入金を確認した方にご案内します。7月の合宿は開催地未定です。</p></details>
   <details><summary>支払い方法は？</summary><p>銀行振込またはクレジットカードです。お支払い方法は、申込後にメールでご案内します。分割払いは銀行振込のみです。</p></details>
   <details><summary>キャンセルはできますか？</summary><p>開催日の31日前までは全額（振込手数料を除く）、30日前〜8日前は50％を返金します。7日前〜当日は返金なしです。分割払いなどの詳細は<a href="terms/">利用規約・キャンセルポリシー</a>をご確認ください。</p></details>
@@ -347,7 +325,6 @@ def build_index():
 
 <section class="{section_class()} line-cta">
   <div class="wrap narrow">
-    <p class="eyebrow">OFFICIAL LINE</p>
     <h2>受付開始のお知らせは、公式LINEから。</h2>
     <p class="lead">{'現在、2027年の講座はすべて受付前です。' if all(x.get('status','before')=='before' for x in SEMS) else '受付中の講座は各詳細ページからお申し込みいただけます。'}受付開始のご案内を公式LINEでお届けします。</p>
     <div class="btns">{line_button(base)}</div>
@@ -370,12 +347,18 @@ def related_note(cur, x):
 COPY = json.load(open(os.path.join(ROOT, 'data', 'lp_copy.json'), encoding='utf-8'))
 
 
-def curriculum_html(s):
+def curriculum_html(s, flat=False):
     li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
     cur = s.get('curriculum')
     if not cur:
         return '<p class="ref-note">カリキュラム（講義と実技の順序）は確認中です。確定次第このページでご案内します。</p>'
-    if cur.get('days'):
+    if flat and cur.get('days'):
+        body = ''.join(f'<h5>{E(d["title"])}</h5><ol class="dots">{li(d["items"])}</ol>' for d in cur['days'])
+    elif flat and cur.get('chapters'):
+        body = ''.join(f'<h5>{E(c["title"])}</h5><ul class="dots">{li(c["items"])}</ul>' for c in cur['chapters'])
+    elif flat and cur.get('blocks'):
+        body = ''.join(f'<h5>{E(bk["title"])}</h5><p>{E(bk["summary"])}</p>' + ''.join(f'<h6>{E(c["title"])}</h6><ul class="dots">{li(c["items"])}</ul>' for c in bk['chapters']) for bk in cur['blocks'])
+    elif cur.get('days'):
         body = '<div class="acc">' + ''.join(f'<details><summary>{E(d["title"])}</summary><ol class="dots">{li(d["items"])}</ol></details>' for d in cur['days']) + '</div>'
     elif cur.get('chapters'):
         body = '<div class="acc">' + ''.join(f'<details><summary>{E(c["title"])}</summary><ul class="dots">{li(c["items"])}</ul></details>' for c in cur['chapters']) + '</div>'
@@ -447,61 +430,64 @@ def build_detail(s):
     steps = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(c['steps'], 1))
     ben = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in c['benefits'])
     out += f'''<section class="{section_class()} lp-sec"><div class="wrap fade">
-  <p class="eyebrow">BENEFITS</p>
   <h2>できるようになること</h2>
   <ul class="benefits feature-cards">{ben}</ul>
-  <p class="note">※講座で扱う範囲を示すものです。技術の習得や施術の効果を保証するものではありません。</p>
+  <p class="note">※講座で扱う範囲を示すものです。施術の効果を保証するものではありません。</p>
   <h3 class="h-cur">評価→整える→再評価</h3>
   <ol class="lp-steps steps-diagram">{steps}</ol>
+  {mid_cta(s, base)}
 </div></section>
 '''
-    content = ''
-    if s.get('lecture') or s.get('practice'):
-        content = (f'<div class="two-col"><div><h3>講義</h3><ul class="dots">{li(s.get("lecture", []))}</ul></div>'
-                   f'<div><h3>実技</h3><ul class="dots">{li(s.get("practice", []))}</ul></div></div>')
-        if cur.get('reference'):
-            content += '<p class="ref-note">過去の講座資料にもとづく内容です。2027年の内容は確定後に更新します。</p>'
-        if cur.get('plan'):
-            content += '<p class="ref-note">2027年の予定にもとづく内容です。</p>'
-    goals = f'<details class="fold"><summary>学習目標を見る</summary><ul class="checks">{li(s["goals"])}</ul></details>' if s.get('goals') else ''
+    lec, prac = s.get('lecture', []), s.get('practice', [])
+    summary = ''
+    if lec or prac:
+        summary = (f'<div class="two-col"><div><h3>講義</h3><ul class="dots">{li(lec[:3])}</ul></div>'
+                   f'<div><h3>実技</h3><ul class="dots">{li(prac[:3])}</ul></div></div>')
+    full = ''
+    if lec[3:] or prac[3:]:
+        full += (f'<div class="two-col"><div><h4>講義（すべて）</h4><ul class="dots">{li(lec)}</ul></div>'
+                 f'<div><h4>実技（すべて）</h4><ul class="dots">{li(prac)}</ul></div></div>')
+    if cur.get('reference'):
+        summary += '<p class="ref-note">過去の講座資料にもとづく内容です。2027年の内容は確定後に更新します。</p>'
+    if cur.get('plan'):
+        summary += '<p class="ref-note">2027年の予定にもとづく内容です。</p>'
+    full += '<h4>カリキュラム</h4>' + curriculum_html(s, flat=True)
+    if s.get('goals'):
+        full += f'<h4 id="goals">学習目標</h4><ul class="checks">{li(s["goals"])}</ul>'
     history = ''
     if s.get('past'):
         history = ('<details class="fold"><summary>これまでの開催</summary><p>' + E(s['past']) +
                    '</p><small>上記は2027年の募集内容とは異なります。今回の条件は開催概要をご確認ください。</small></details>')
     out += f'''<section id="content" class="{section_class()} lp-sec"><div class="wrap fade">
-  <p class="eyebrow">PROGRAM</p>
   <h2>講座の中身</h2>
-  {content}
-  <details id="curriculum" class="fold"><summary>カリキュラムを見る</summary>{curriculum_html(s)}</details>
-  <div id="goals">{goals}</div>
+  {summary}
+  <details id="curriculum" class="fold"><summary>詳しいカリキュラムを見る</summary>{full}</details>
   <details id="diff" class="fold"><summary>ほかのZERO式講座との違い</summary><p>{E(s['diff'])}</p></details>
   {history}
-  <details id="for-you" class="fold"><summary>対象・受講条件</summary><ul class="checks">{li(s["for_whom"])}</ul><p>対象：{E(s["target"])}<br>受講条件：{E(s["condition"])}</p></details>
+</div></section>
+<section id="for-you" class="{section_class()} lp-sec"><div class="wrap narrow fade">
+  <h2>こんな方に向いています</h2>
+  <ul class="checks">{li(s["for_whom"])}</ul>
+  <ul class="chips chips-cond"><li>対象：{E(s["target"])}</li><li>受講条件：{E(s["condition"])}</li></ul>
 </div></section>
 '''
     certs = '、'.join(x.split('（')[0] for x in INS['certs_private'])
     out += f'''<section id="instructor" class="{section_class()} lp-sec"><div class="wrap narrow intro fade">
   <img src="{base}{INS['photo']}" alt="{E(INS['photo_alt'])}" width="440" height="587" loading="lazy">
   <div>
-    <p class="eyebrow">WHY ZERO</p>
-    <h2 class="name">{E(INS['name'])}</h2>
+    <h2>講師紹介</h2>
+    <p class="name">{E(INS['name'])}</p>
     <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
     <p>{E(c["why"])}</p>
     <p class="lp-sub">民間資格：{E(certs)}。<a href="{base}#instructor">詳しいプロフィール</a></p>
   </div>
 </div></section>
 '''
-    out += f'''<section class="{section_class()} lp-sec"><div class="wrap narrow">
-  <p class="eyebrow">MEMBERS</p><h2>会員特典</h2>
-  {members_box(base, full=False)}
-</div></section>
-'''
     rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k not in ('price', 'payment', 'cancel'))
     fold_rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k in ('payment', 'cancel'))
     out += f'''<section id="outline" class="{section_class()} lp-sec"><div class="wrap narrow">
-  <p class="eyebrow">OFFER</p>
   <h2>受講料と開催概要</h2>
-  <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p>ZERO MEMBERS 有料会員は15％OFF</p></div>
+  <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline">ZERO MEMBERS有料会員は、通常受講料の15％OFF。<a href="{base}#members">会員特典について</a></p></div>
   <table class="outline">
     <tr><th scope="row">日程</th><td>{E(s['date'])}</td></tr>
     <tr><th scope="row">開催地</th><td>{E(s['place'])}</td></tr>
@@ -517,7 +503,6 @@ def build_detail(s):
     if s.get('faq'):
         fq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in resolved_faq(s))
         out += f'''<section id="faq" class="{section_class()} lp-sec faq"><div class="wrap narrow">
-  <p class="eyebrow">FAQ</p>
   <h2>よくある質問</h2>
   {fq}
 </div></section>
@@ -529,7 +514,6 @@ def build_detail(s):
         rl += f'<a href="{base}seminars/{x["slug"]}/"><small>{E(x["date"])}{("｜" + note) if note else ""}</small>{E(x["name"])}</a>'
     tail = '' if can_apply(s) else ('受付開始のご案内を公式LINEでお届けします。' if st == 'before' else '次回のご案内を公式LINEでお届けします。')
     out += f'''<section class="{section_class()} lp-sec lp-center lp-final"><div class="wrap narrow">
-  <p class="eyebrow">ENTRY</p>
   <h2>{E(c['promise'])}</h2>
   <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("。" + tail) if tail else ""}</p>
   <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールを見る</a></div>
