@@ -484,3 +484,8 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .practice-value strong{color:var(--gold);font-weight:500}
 .sec-ivory .practice-value{border-color:#745a30}.sec-ivory .practice-value strong{color:#745a30}
 .overview li{margin-bottom:4px}
+/* スマホ表示の調整（2026-12-05） */
+.lp-fv h1,.hero h1,.sched .row .t a{word-break:auto-phrase}
+.sticky-cta.is-hidden{transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
+@media (max-width:720px){.lp-fv .wrap{padding-block:40px 28px}}
+@media (prefers-reduced-motion:reduce){.sticky-cta.is-hidden{transition:none}}
