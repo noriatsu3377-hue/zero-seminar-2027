@@ -368,7 +368,7 @@ def draft_sections(s, base, dr, section_class):
   <ul class="pains">{li(dr['pains'])}</ul>
 </div></section>
 <section class="{section_class()} lp-sec lp-center"><div class="wrap narrow">
-  <h2>なぜ、この技術が必要か</h2>
+  <h2>{E(dr.get('why_head') or 'なぜ、この技術が必要か')}</h2>
   <p class="lead">{E(dr['why_need'])}</p>
 </div></section>
 <section class="{section_class()} lp-sec"><div class="wrap">
@@ -558,7 +558,7 @@ def build_detail(s):
         history = ('<details class="fold"><summary>これまでの開催</summary><p>' + E(s['past']) +
                    '</p><small>上記は2027年の募集内容とは異なります。今回の条件は開催概要をご確認ください。</small></details>')
     if dr and dr.get('overview'):
-        summary = f'<ul class="checks overview">{li(dr["overview"])}</ul>' + ''.join(p for p in [('<p class="ref-note">募集資料にもとづく予定の内容です。2027年の内容は確定後に更新します。</p>' if cur.get('reference') else ''), ('<p class="ref-note">2027年の予定にもとづく内容です。</p>' if cur.get('plan') else '')])
+        summary = f'<ul class="checks overview">{li(dr["overview"])}</ul>' + (f'<p class="ref-note">{E(dr["overview_note"])}</p>' if dr.get('overview_note') else '') + ''.join(p for p in [('<p class="ref-note">募集資料にもとづく予定の内容です。2027年の内容は確定後に更新します。</p>' if cur.get('reference') else ''), ('<p class="ref-note">2027年の予定にもとづく内容です。</p>' if cur.get('plan') else '')])
     content_block = lambda: f'''<section id="content" class="{section_class()} lp-sec"><div class="wrap fade">
   <h2>講座の中身</h2>
   {summary}
