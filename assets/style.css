@@ -534,3 +534,8 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .aim-line{margin:28px 0 8px;padding:16px 18px;border-left:3px solid var(--gold-deep);background:rgba(0,0,0,.03);line-height:1.8}
 .aim-line .b{color:inherit;opacity:.8}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 2026-12-07 会員15％OFFを目立たせる（金額は出さない） */
+.mb-badge{display:inline-block;background:var(--gold,#c9a96e);color:#1a1a1a;font-weight:700;font-size:.78rem;line-height:1;padding:5px 8px;border-radius:4px;margin:0 8px 0 0;vertical-align:middle}
+.fee .mb-badge{margin:0 0 0 8px}
+.fv-member{margin:6px 0 14px;font-size:.88rem;line-height:1.6}
+.members-inline{font-size:1rem;font-weight:500}
