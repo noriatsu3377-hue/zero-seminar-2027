@@ -437,7 +437,6 @@ def draft_sections(s, base, dr, section_class):
   <h2>現場のこんな場面につなげる</h2>
   <ul class="benefits feature-cards">{scenes}</ul>
   {('<p class="note">' + E(dr['scope']) + '</p>') if dr.get('scope') else ''}
-  {aim}
   <p class="note">※講座で目指す到達目標です。施術の効果を保証するものではありません。</p>
   {mid_cta(s, base)}
 </div></section>
@@ -568,13 +567,13 @@ def build_detail(s):
   <div class="wrap fv-wrap">
     <div class="fv-core">
       <p class="fv-who">{who}</p>
-      <h1><span class="fv-name">{E(s['name']).replace('式-', '式-<wbr>').replace(' ', ' <wbr>')}</span><span class="fv-head">{head_html}</span></h1>
+      <h1><span class="fv-name">{E(s['name']).replace('式-', '式-<wbr>').replace(' ', ' <wbr>')}</span><span class="fv-head">{head_html}</span></h1>{('<p class="fv-get"><span class="fv-get-l">受講後に目指す姿</span>' + E(dr['aim'][0][1]) + '</p>') if dr and dr.get('aim') else ''}
     </div>
     <div class="fv-facts">
       <p class="fv-line">{fv_line}</p>{cond_p}
       {state_html}
       <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-      <p class="fv-member"><span class="mb-badge">会員15％OFF</span><span class="mb-badge">再受講35％OFF</span>{'<span class="fvm-sum">再受講は2026年の受講者</span>' if "再受講35" in price else ''}</p>
+      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span><span class="mb-badge">再受講35％OFF</span>{'<span class="fvm-sum">再受講は2026年の受講者</span>' if "再受講35" in price else ''}</p>
       <div class="btns fv-cta">{fv_cta}</div>
     </div>
   </div>
@@ -663,8 +662,8 @@ def build_detail(s):
 </div></section>
 '''
     if dr:
-        # 売る順番：悩み→原因→解決→なれる姿→価格→なぜ作ったか→講座の中身
-        out += outline_block() + instructor_block() + content_block()
+        # 売る順番（2026-12-07）：悩み→原因→解決→現場の場面→講座の中身→向いている方→なぜ作ったか→価格→FAQ→申込
+        out += content_block() + instructor_block() + outline_block()
     else:
         out += content_block() + instructor_block() + outline_block()
     if s.get('faq'):

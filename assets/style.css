@@ -574,3 +574,6 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .fv-facts .fv-line{margin:0 0 6px;font-size:.95rem;color:#f4efe6}
 .fv-facts .fv-cond{margin:0 0 6px;font-size:.85rem;color:var(--gold)}
 .lp-fv .fv-who{text-shadow:0 1px 6px rgba(0,0,0,.9)}
+/* 2026-12-07 FVに受講後に手に入るもの */
+.fv-get{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(11,11,10,.7);color:#fff;font-size:1rem;font-weight:500;line-height:1.6}
+.fv-get-l{display:block;font-size:.75rem;color:var(--gold);letter-spacing:.08em;font-weight:400}
