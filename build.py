@@ -56,18 +56,6 @@ def cta(s, base, cls='btn solid', short=False):
     return line_button(base, label, cls)
 
 
-FV_V2 = {s['slug'] for s in SEMS}  # 2026-12-08 原口さん確認済み：全講座でFVは価値だけ、日程・価格は直下
-
-
-def IB(t):
-    """意味のまとまり（読点の後ろ）ごとに改行できるようにする。まとまりの途中では折り返さない。"""
-    out = []
-    for line in str(t).replace('。', '').split('｜'):
-        parts = line.split('、')  # 読点は外し、まとまりの切れ目で改行できるようにする（見出しの行末に「、」を残さない）
-        out.append('<span class="ln">' + ''.join(f'<span class="ib">{E(x)}</span>' for x in parts if x) + '</span>')
-    return ''.join(out)
-
-
 def BR(t):
     """FV・強調文・最後の案内：文末の句点を外し、文の区切りは改行で表す。"""
     parts = [p for p in str(t).replace('｜', '。').split('。') if p.strip()]
@@ -565,41 +553,14 @@ def build_detail(s):
     if can_apply(s):
         dl = o.get('deadline', '')
         dl_short = re.sub(r'（[^）]*）$', '', dl)
-        dl_html = ('｜<span class="ib">申込期限 ' + E(dl_short) + '</span>') if dl_short else ''
-        state_html = f'<p class="fv-status"><span class="fv-dot is-open" aria-hidden="true"></span>受付中{dl_html}</p>'
+        state_html = f'<p class="fv-status"><span class="fv-dot is-open" aria-hidden="true"></span>受付中{("｜申込期限 " + E(dl_short)) if dl_short else ""}</p>'
     else:
         nxt = '受付開始は公式LINEでお知らせします' if st == 'before' else '次回のご案内は公式LINEでお知らせします'
         state_html = f'<p class="fv-status"><span class="fv-dot" aria-hidden="true"></span>{E(status(s)).replace("（", "｜").replace("）", "")}</p>'
     fv_line = E('｜'.join([s['date'], s['place'], s['format']]))
     cond_p = cond_chip.replace('<li class="chip-cond">', '<p class="fv-cond">').replace('</li>', '</p>')
     fv_cta = cta(s, base, short=True) if can_apply(s) else cta(s, base)
-    if s['slug'] in FV_V2:
-        out = out.replace('Noto+Sans+JP:wght@400;500&', 'Noto+Sans+JP:wght@400;500;700&', 1)
-        hd = (dr or {}).get('headline') or c['promise']
-        nm = s['name'].split('-', 1)
-        name_html = ''.join(f'<span class="ib">{E(x)}</span>' for x in re.split(r'(?<=-)|(?<=・)|(?<= )', s['name']) if x)
-        who2 = (dr or {}).get('fv_target') or s['target']
-        out += f'''<main id="main">
-<section class="{section_class()} fv2">
-  <div class="fv2-photo" style="background-image:url('{base}{quote(s['image'])}')" role="img" aria-label="{E(s['image_alt'])}"></div>
-  <div class="wrap fv2-text">
-    <p class="fv2-who">{IB(who2)}</p>
-    <h1><span class="fv2-name">{name_html}</span><span class="fv2-head">{IB(hd)}</span></h1>
-    <div class="btns"><a class="btn solid fv2-cta" href="#fv-info">講座の詳細を見る</a></div>
-  </div>
-</section>
-<section id="fv-info" class="{section_class()} fv2-info"><div class="wrap narrow">
-  <div class="fv-facts">
-    <p class="fv-line">{'｜'.join('<span class="ib">' + E(x) + '</span>' for x in [s['date'], s['place'], s['format']])}</p>{cond_p}
-    {state_html}
-    <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-    <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span><span class="mb-badge">再受講35％OFF</span>{'<span class="fvm-sum">再受講は2026年の受講者</span>' if "再受講35" in price else ''}</p>
-    <div class="btns fv-cta">{fv_cta}</div>
-  </div>
-</div></section>
-'''
-    else:
-        out += f'''<main id="main">
+    out += f'''<main id="main">
 <section class="{section_class()} lp-fv">
   <div class="lp-fv-bg" style="background-image:url('{base}{quote(s['image'])}')" role="img" aria-label="{E(s['image_alt'])}"></div>
   <div class="lp-fv-grad" aria-hidden="true"></div>

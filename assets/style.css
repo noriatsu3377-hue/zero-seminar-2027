@@ -577,32 +577,3 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 /* 2026-12-07 FVに受講後に手に入るもの */
 .fv-get{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(11,11,10,.7);color:#fff;font-size:1rem;font-weight:500;line-height:1.6}
 .fv-get-l{display:block;font-size:.75rem;color:var(--gold);letter-spacing:.08em;font-weight:400}
-/* 2026-12-08 FV v2：写真（上）＋黒のテキスト（下）。FVは価値だけ、日程・価格は直下へ */
-.fv2{position:relative;background:#0b0b0a;padding:0;overflow:hidden}
-.fv2-photo{height:clamp(220px,52vw,460px);background-size:cover;background-position:center 30%;position:relative}
-.fv2-photo::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(180deg,rgba(11,11,10,0),#0b0b0a)}
-.fv2-text{position:relative;padding-block:8px 44px;font-family:"Noto Sans JP",sans-serif}
-.fv2 .ib{display:inline-block}
-.fv2 .ln{display:block}
-.fv2-who{font-size:clamp(.78rem,3.4vw,.9rem);line-height:1.7;letter-spacing:.04em;color:var(--gold);margin:0 0 14px;word-break:keep-all}
-.fv2 h1{font-family:"Noto Sans JP",sans-serif;font-weight:700;color:var(--ivory);margin:0 0 26px;word-break:keep-all;line-height:1.5}
-.fv2-name{display:block;font-size:clamp(1rem,4.6vw,1.35rem);font-weight:500;letter-spacing:.06em;color:var(--text-sub,#cfc8bb);margin-bottom:12px;line-height:1.5}
-.fv2-head{display:block;font-size:clamp(1.45rem,6.6vw,2.4rem);letter-spacing:.02em;line-height:1.45}
-.fv2-head .ln+.ln{margin-top:4px}
-.fv2-cta{min-width:min(100%,280px)}
-.fv2-info .fv-facts{border:1px solid rgba(128,128,128,.35);border-radius:8px;padding:20px 18px;word-break:keep-all}
-@media(min-width:768px){.fv2-text{padding-block:16px 64px}}
-.fv2-info .fv-facts{background:#fff;border-color:rgba(0,0,0,.12)}
-.fv2-info .fv-facts .fv-line,.fv2-info .fv-status,.fv2-info .fv-facts .fv-price{color:var(--ink,#1a1a1a)}
-.fv2-info .fv-facts .fv-cond{color:var(--gold-deep,#8a6d3b)}
-.fv2-info .fvm-sum{color:var(--ink,#1a1a1a);font-size:.85rem}
-.fv2-info .fv-status{word-break:keep-all;overflow-wrap:anywhere}
-.fv2-info .fv-cta .btn{max-width:none}
-.fv-status .ib{display:inline-block}
-.fv2-info .fv-facts .fv-cond{color:#6f5526}
-/* 読点を外した切れ目は少し空けて、まとまりが分かるようにする */
-.fv2-head .ib+.ib,.fv2-who .ib+.ib{margin-left:.35em}
-.fv2-head{font-size:clamp(1.4rem,6.2vw,2.4rem)}
-.fv2-head{font-size:clamp(1.2rem,5.9vw,2.4rem);letter-spacing:0}
-.fv2-info .btn{white-space:nowrap;font-size:clamp(.8rem,3.7vw,.95rem);padding-inline:12px;letter-spacing:.02em}
-.fv2-info .fv-line .ib{display:inline-block}
