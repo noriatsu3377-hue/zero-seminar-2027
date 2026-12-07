@@ -536,7 +536,7 @@ def build_detail(s):
       <ul class="chips">{chip_html}{cond_chip}</ul>
       {state_html}
       <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF</p><p class="fv-member"><span class="mb-badge">再受講35％OFF</span>{"2026年の受講者" if "再受講35" in price else "以前にこの講座を受講された方"}は再受講35％OFF（MEMBERS会員は合計50％OFF）</p>
+      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF</p><p class="fv-member"><span class="mb-badge">再受講35％OFF</span>{"2026年の受講者" if "再受講35" in price else "以前にこの講座を受講された方"}は{"通常受講料・セット価格とも" if "セット" in price else ""}再受講35％OFF（MEMBERS会員は合計50％OFF）</p>
       <div class="btns fv-cta">{fv_cta}</div>
     </div>
   </div>
