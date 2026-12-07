@@ -331,6 +331,29 @@ def build_index():
   </div>
 </section>
 
+<section id="voices" class="{section_class()}"><div class="wrap narrow">
+  <h2>受講された方の声</h2>
+  <p class="lead">2026年の受講者からいただいた感想の一部です（原文のまま。個人の感想です）。</p>
+  <ul class="voice-list">
+    <li>セミナーでは終始頭パンクしてましたが人の身体を見るポイントや見かたがガラッと変わりました！</li>
+    <li>見える視野が広がり、アプローチ出来る事が格段に増えました。</li>
+    <li>アプローチ方法が増えてクライアントが喜んで帰る回数が増えました！</li>
+    <li>どのセミナーも脳みそが爆発するくらい、濃い内容でした！！</li>
+    <li>トレーナーとして、レベルアップという言葉では足りないくらい大きく成長することができました</li>
+  </ul>
+  <div class="voice-long">
+    <p>過去にも沢山のセミナー動画を購入したり参加したりしましたが、最終的に現場でよく使う技術や知識はのりおさんのものが多かったです。</p>
+    <p class="voice-omit">（中略）</p>
+    <p>1番良かったことはお客様自身が気付いていなかった体の問題に気付けたことです。</p>
+  </div>
+  <div class="voice-long">
+    <p>のりおさんのセミナーに参加して、一番感じたのは自分の知識の少なさでした。のりおさんはそれもズバズバ言ってくれるので、本当に信頼できる先生だなと思います。</p>
+    <p>ただ、これはプラスに捉えようと思っていて、より自分をブラッシュアップしていくためのいいきっかけになったと思い感謝しています。</p>
+  </div>
+  <p class="voice-note">※感想は受講者個人の受け止め方です。成果や施術の効果を保証するものではありません。</p>
+  <div class="btns"><a class="btn solid" href="#schedule">{E(TOP['cta'])}</a></div>
+</div></section>
+
 <section aria-label="会員特典" class="{section_class()}"><div class="wrap narrow">{members_box(base)}</div></section>
 
 <section id="entry" class="{section_class()}">

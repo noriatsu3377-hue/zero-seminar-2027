@@ -551,3 +551,10 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .pk-name::before{content:"→ "}
 .checks+.pick-fold{margin-top:28px;text-align:left}
 .retake-note{margin:12px 0;font-size:.92rem;line-height:1.7}
+/* 2026-12-07 受講者の声 */
+.voice-list{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.voice-list li{padding:14px 16px;border-left:3px solid var(--gold-deep,#a8884f);background:rgba(128,128,128,.08);line-height:1.8}
+.voice-long{margin:14px 0;padding:16px 18px;border:1px solid rgba(128,128,128,.3);border-radius:6px;line-height:1.9}
+.voice-long p{margin:0 0 8px}
+.voice-note{font-size:.82rem;opacity:.8;margin:12px 0 20px}
+.voice-omit{opacity:.6;font-size:.85rem}
