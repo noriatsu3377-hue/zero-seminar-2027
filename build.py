@@ -75,7 +75,7 @@ def mid_cta(s, base):
 def members_box(base, full=True):
     """ZERO MEMBERS 有料会員特典（2027年）。料金表や会員価格の金額は載せない。"""
     if not full:
-        return (f'<p class="members-note"><strong>ZERO MEMBERS 有料会員特典：</strong>有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。'
+        return (f'<p class="members-note"><strong>ZERO MEMBERS 有料会員特典：</strong>有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。会員でなくても、再受講の方は35％OFF（MEMBERS会員は合計50％OFF）です。'
                 f'割引対象外のお申し込みは通常価格です。<a href="{base}#members">会員特典について</a></p>')
     return f'''<div id="members" class="members fade">
   <h3>ZERO MEMBERS 有料会員特典</h3>
@@ -83,6 +83,7 @@ def members_box(base, full=True):
     <div class="mc" role="listitem"><span class="mc-who">一般の方</span><span class="mc-what">通常受講料</span></div>
     <div class="mc mc-member" role="listitem"><span class="mc-who">ZERO MEMBERS 有料会員</span><span class="mc-what">通常受講料の15％OFF</span></div>
   </div>
+  <p class="retake-note"><span class="mb-badge">再受講35％OFF</span>会員でなくても、以前に受講された講座を再受講する方は通常受講料の35％OFFです。ZERO MEMBERS有料会員は合計50％OFFになります。</p>
   <p>継続して学ぶ皆さまの、現場での実践と技術の習得を応援します。</p>
   <details class="fold"><summary>割引のほかに、会員になると</summary>
   <ul class="members-list">
@@ -235,7 +236,7 @@ def build_index():
         rows += f'''<div class="row">
   <div class="m">{s['month']}月</div>
   <div class="d">{E(s['date'])}</div>
-  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(course_short(s))}</small><span class="fee">受講料：{E(fee_short(s))}<span class="mb-badge">MEMBERS会員15％OFF</span><span class="mb-badge">再受講35％OFF（会員は合計50％OFF）</span></span>{cond_html}</div>
+  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(course_short(s))}</small><span class="fee">受講料：{E(fee_short(s))}</span>{cond_html}</div>
   <div class="s"><span class="chip">{E(s['place'])}</span> <span class="chip">{E(s['format'])}</span> <span class="chip status st-{st}">{E(status(s))}</span></div>
   <div class="go"><a class="btn" href="seminars/{s['slug']}/" aria-label="{E(s['name'])}の詳細を見る">詳細を見る</a></div>
 </div>
@@ -292,6 +293,8 @@ def build_index():
       <li>何をするか選び、その理由をお客様に説明する</li>
       <li>前後の変化を比べ、次の対応を考える</li>
     </ul>
+    <details class="fold pick-fold"><summary>迷っていることから講座を選ぶ</summary>
+    <ul class="pick-list">{''.join(f'<li><a href="seminars/{x["slug"]}/"><span class="pk-pain">{E(CONFIRMED["courses"][x["slug"]]["pains"][0])}</span><span class="pk-name">{x["month"]}月｜{E(x["name"])}</span></a></li>' for x in SEMS if CONFIRMED["courses"].get(x["slug"],{}).get("pains"))}</ul></details>
     <div class="btns"><a class="btn solid" href="#schedule">{E(TOP['cta'])}</a></div>
   </div>
 </section>
@@ -303,6 +306,7 @@ def build_index():
   <div class="wrap">
     <h2>2027年の講座一覧</h2>
     <p class="lead">各講座は年1回、毎月1講座の開催です。会場は東京です（7月の合宿のみ開催地未定。決まり次第お知らせします）。</p>
+    <p class="list-discount"><span class="mb-badge">全講座共通</span>ZERO MEMBERS有料会員は15％OFF／再受講は35％OFF（MEMBERS会員は合計50％OFF）</p>
     <div class="sched">
 {rows}    </div>
     <p class="note">※日程は予定です。変更がある場合は公式LINEでお知らせします。料金・定員・カリキュラムは各講座の詳細ページでご確認ください。</p>
@@ -608,9 +612,10 @@ def build_detail(s):
 '''
     rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k not in ('price', 'payment', 'cancel'))
     fold_rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k in ('payment', 'cancel'))
+    retake_html = '' if '再受講35' in price else ('<p class="members-inline"><span class="mb-badge">再受講35％OFF</span>以前にこの講座を受講された方は' + ('通常受講料・セット価格とも' if 'セット' in price else '') + '再受講35％OFF（MEMBERS会員は合計50％OFF）。</p>')
     outline_block = lambda: f'''<section id="outline" class="{section_class()} lp-sec"><div class="wrap narrow">
   <h2>受講料と開催概要</h2>
-  <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は、{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF。<a href="{base}#members">会員特典について</a></p></div>
+  <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は、{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF。<a href="{base}#members">会員特典について</a></p>{retake_html}</div>
   <table class="outline">
     <tr><th scope="row">日程</th><td>{E(s['date'])}</td></tr>
     <tr><th scope="row">開催地</th><td>{E(s['place'])}</td></tr>
