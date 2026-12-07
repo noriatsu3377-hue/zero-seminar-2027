@@ -83,7 +83,7 @@ def members_box(base, full=True):
     <div class="mc" role="listitem"><span class="mc-who">一般の方</span><span class="mc-what">通常受講料</span></div>
     <div class="mc mc-member" role="listitem"><span class="mc-who">ZERO MEMBERS 有料会員</span><span class="mc-what">通常受講料の15％OFF</span></div>
   </div>
-  <p class="retake-note"><span class="mb-badge">再受講35％OFF</span>会員でなくても、以前に受講された講座を再受講する方は通常受講料の35％OFFです。ZERO MEMBERS有料会員は合計50％OFFになります。</p>
+  <p class="retake-note"><span class="mb-badge">再受講35％OFF</span>会員でなくても、以前に受講された講座を再受講する方は通常受講料の35％OFFです。ZERO MEMBERS有料会員は合計50％OFFになります。ヘッドコンディショニング極は、2026年の受講者が対象です。</p>
   <p>継続して学ぶ皆さまの、現場での実践と技術の習得を応援します。</p>
   <details class="fold"><summary>割引のほかに、会員になると</summary>
   <ul class="members-list">
@@ -272,7 +272,7 @@ def build_index():
 <section id="learning" class="{section_class()}">
   <div class="wrap narrow">
     <p class="macro">鍛えるだけの<br>トレーナーの時代は<br>終わりつつあると考えています</p>
-    <p class="lead">運動を教える現場でも、「肩がつらい」「姿勢が気になる」と相談されることはありませんか。そのとき、何を確かめ、どんな対応を選ぶか。ここに、これからのトレーナー・セラピストに必要な技術があると考えています。</p>
+    <p class="lead">「肩がつらい」と相談されたとき<br>何を確かめ、何を選ぶか</p>
     <h2>現場で、こんな迷いはありませんか？</h2>
     <ul class="pains">
       <li>「肩がつらい」と言われると、いつものストレッチで終わってしまう</li>
@@ -286,13 +286,13 @@ def build_index():
 <section class="{section_class()} lp-center">
   <div class="wrap narrow">
     <h2>技術を増やす前に<br>選ぶ手順を整える</h2>
-    <p class="lead">技術を学んでも使い分けに迷うときは、その人の今の状態を確かめ、何をするか選び、前後で比べる手順を整理することが助けになります。ZERO式では、この手順をコンディショニングと呼んでいます（整体のことではありません）。2027年の12講座はどれもこの手順で組み立てており、頭・首、姿勢、ストレッチ、関節など、いま現場で困っているテーマから1講座ずつ選んで受講できます。</p>
-    <h3>どの講座でも練習すること</h3>
-    <ul class="checks">
-      <li>お客様の今の状態を確かめる</li>
-      <li>何をするか選び、その理由をお客様に説明する</li>
-      <li>前後の変化を比べ、次の対応を考える</li>
-    </ul>
+    <p class="lead">ZERO式ではこの手順をコンディショニングと呼びます<br><small>（整体のことではありません）</small></p>
+    <ol class="lp-steps steps-diagram top-steps">
+      <li><span class="n">1</span><strong>確かめる</strong><small>お客様の今の状態を見る</small></li>
+      <li><span class="n">2</span><strong>選ぶ</strong><small>何をするか決め、理由を伝える</small></li>
+      <li><span class="n">3</span><strong>比べる</strong><small>前後の変化から次を考える</small></li>
+    </ol>
+    <p class="lead">12講座すべてこの手順<br>困っているテーマから1講座ずつ選べます</p>
     <details class="fold pick-fold"><summary>迷っていることから講座を選ぶ</summary>
     <ul class="pick-list">{''.join(f'<li><a href="seminars/{x["slug"]}/"><span class="pk-pain">{E(CONFIRMED["courses"][x["slug"]]["pains"][0])}</span><span class="pk-name">{x["month"]}月｜{E(x["name"])}</span></a></li>' for x in SEMS if CONFIRMED["courses"].get(x["slug"],{}).get("pains"))}</ul></details>
     <div class="btns"><a class="btn solid" href="#schedule">{E(TOP['cta'])}</a></div>
@@ -305,8 +305,9 @@ def build_index():
   <span id="seminars" class="anchor-alias" aria-hidden="true"></span>
   <div class="wrap">
     <h2>2027年の講座一覧</h2>
+    {mood_strip({"mood": ["images/kiwami-1.jpg", "images/foot-1.jpg", "images/keiraku-1.jpg"], "mood_caption": "過去のセミナーの様子"}, base='')}
     <p class="lead">各講座は年1回、毎月1講座の開催です。会場は東京です（7月の合宿のみ開催地未定。決まり次第お知らせします）。</p>
-    <p class="list-discount"><span class="mb-badge">全講座共通</span>ZERO MEMBERS有料会員は15％OFF／再受講は35％OFF（MEMBERS会員は合計50％OFF）</p>
+    <p class="list-discount"><span class="mb-badge">全講座共通</span>ZERO MEMBERS有料会員は15％OFF／再受講は35％OFF（MEMBERS会員は合計50％OFF）<br><small>※ヘッドコンディショニング極の再受講割引は、2026年の受講者が対象です。</small></p>
     <div class="sched">
 {rows}    </div>
     <p class="note">※日程は予定です。変更がある場合は公式LINEでお知らせします。料金・定員・カリキュラムは各講座の詳細ページでご確認ください。</p>
@@ -406,6 +407,14 @@ TOP = (DRAFT or CONFIRMED)['top']
 OUT = os.environ.get('ZERO_OUT', ROOT)
 
 
+def mood_strip(s, base='../../'):
+    ph = s.get('mood') or []
+    if not ph:
+        return ''
+    imgs = ''.join(f'<img src="{base}{E(x)}" alt="{E(s.get("mood_caption", "過去のセミナーの様子"))}" loading="lazy">' for x in ph[:3])
+    return f'<figure class="mood-strip"><div class="ms-row">{imgs}</div><figcaption>{E(s.get("mood_caption", ""))}</figcaption></figure>'
+
+
 def draft_sections(s, base, dr, section_class):
     li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
     learn = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(dr['learn'], 1))
@@ -414,6 +423,7 @@ def draft_sections(s, base, dr, section_class):
     return f'''<section class="{section_class()} lp-sec"><div class="wrap narrow">
   <h2>こんな迷いはありませんか？</h2>
   <ul class="pains">{li(dr['pains'])}</ul>
+  {mood_strip(s)}
 </div></section>
 <section class="{section_class()} lp-sec lp-center"><div class="wrap narrow">
   <h2>{E(dr.get('why_head') or 'なぜ迷うのか')}</h2>
@@ -563,7 +573,7 @@ def build_detail(s):
       <ul class="chips">{chip_html}{cond_chip}</ul>
       {state_html}
       <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF</p><p class="fv-member"><span class="mb-badge">再受講35％OFF</span>{"2026年の受講者" if "再受講35" in price else "以前にこの講座を受講された方"}は{"通常受講料・セット価格とも" if "セット" in price else ""}再受講35％OFF（MEMBERS会員は合計50％OFF）</p>
+      <p class="fv-member"><span class="mb-badge">会員15％OFF</span><span class="mb-badge">再受講35％OFF</span><span class="fvm-sum">{"再受講割引は2026年の受講者が対象。" if "再受講35" in price else ""}会員の再受講は合計50％OFF</span></p>
       <div class="btns fv-cta">{fv_cta}</div>
     </div>
   </div>

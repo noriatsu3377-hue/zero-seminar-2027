@@ -558,3 +558,14 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .voice-long p{margin:0 0 8px}
 .voice-note{font-size:.82rem;opacity:.8;margin:12px 0 20px}
 .voice-omit{opacity:.6;font-size:.85rem}
+/* 2026-12-07 雰囲気：写真の帯（文字を読まなくても様子が伝わる） */
+.mood-strip{margin:22px 0 6px}
+.ms-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ms-row img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;display:block}
+.mood-strip figcaption{font-size:.75rem;opacity:.7;margin-top:6px}
+.fvm-sum{display:block;margin-top:6px}
+/* 2026-12-07 トップの手順を図にする */
+.top-steps{margin:28px 0;text-align:center}
+.top-steps strong{display:block;font-family:var(--serif);font-size:1.25rem;margin:6px 0}
+.top-steps small{display:block;font-size:.85rem}
+@media(max-width:600px){.top-steps{grid-template-columns:1fr;gap:28px}.top-steps li:not(:last-child)::after{content:'↓';right:auto;left:50%;top:auto;bottom:-26px;transform:translateX(-50%)}}
