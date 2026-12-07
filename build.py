@@ -235,7 +235,7 @@ def build_index():
         rows += f'''<div class="row">
   <div class="m">{s['month']}月</div>
   <div class="d">{E(s['date'])}</div>
-  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(course_short(s))}</small><span class="fee">受講料：{E(fee_short(s))}<span class="mb-badge">MEMBERS会員15％OFF</span>{('<span class="mb-badge">2026年受講者は再受講35％OFF（会員は合計50％OFF）</span>') if '再受講35' in ((s.get('outline') or {}).get('price') or '') else ''}</span>{cond_html}</div>
+  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(course_short(s))}</small><span class="fee">受講料：{E(fee_short(s))}<span class="mb-badge">MEMBERS会員15％OFF</span><span class="mb-badge">再受講35％OFF（会員は合計50％OFF）</span></span>{cond_html}</div>
   <div class="s"><span class="chip">{E(s['place'])}</span> <span class="chip">{E(s['format'])}</span> <span class="chip status st-{st}">{E(status(s))}</span></div>
   <div class="go"><a class="btn" href="seminars/{s['slug']}/" aria-label="{E(s['name'])}の詳細を見る">詳細を見る</a></div>
 </div>
@@ -536,7 +536,7 @@ def build_detail(s):
       <ul class="chips">{chip_html}{cond_chip}</ul>
       {state_html}
       <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF</p>{('<p class="fv-member"><span class="mb-badge">再受講35％OFF</span>2026年の受講者は再受講35％OFF（MEMBERS会員は合計50％OFF）</p>') if '再受講35' in price else ''}
+      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF</p><p class="fv-member"><span class="mb-badge">再受講35％OFF</span>{"2026年の受講者" if "再受講35" in price else "以前にこの講座を受講された方"}は再受講35％OFF（MEMBERS会員は合計50％OFF）</p>
       <div class="btns fv-cta">{fv_cta}</div>
     </div>
   </div>
