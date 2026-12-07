@@ -569,3 +569,8 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .top-steps strong{display:block;font-family:var(--serif);font-size:1.25rem;margin:6px 0}
 .top-steps small{display:block;font-size:.85rem}
 @media(max-width:600px){.top-steps{grid-template-columns:1fr;gap:28px}.top-steps li:not(:last-child)::after{content:'↓';right:auto;left:50%;top:auto;bottom:-26px;transform:translateX(-50%)}}
+/* 2026-12-07 講座FVを短く */
+.lp-fv .fv-who{background:none;padding:0;font-size:.85rem}
+.fv-facts .fv-line{margin:0 0 6px;font-size:.95rem;color:#f4efe6}
+.fv-facts .fv-cond{margin:0 0 6px;font-size:.85rem;color:var(--gold)}
+.lp-fv .fv-who{text-shadow:0 1px 6px rgba(0,0,0,.9)}

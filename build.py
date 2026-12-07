@@ -558,6 +558,8 @@ def build_detail(s):
     else:
         nxt = '受付開始は公式LINEでお知らせします' if st == 'before' else '次回のご案内は公式LINEでお知らせします'
         state_html = f'<p class="fv-status"><span class="fv-dot" aria-hidden="true"></span>{E(status(s)).replace("（", "｜").replace("）", "")}</p>'
+    fv_line = E('｜'.join([s['date'], s['place'], s['format']]))
+    cond_p = cond_chip.replace('<li class="chip-cond">', '<p class="fv-cond">').replace('</li>', '</p>')
     fv_cta = cta(s, base, short=True) if can_apply(s) else cta(s, base)
     out += f'''<main id="main">
 <section class="{section_class()} lp-fv">
@@ -567,13 +569,12 @@ def build_detail(s):
     <div class="fv-core">
       <p class="fv-who">{who}</p>
       <h1><span class="fv-name">{E(s['name']).replace('式-', '式-<wbr>').replace(' ', ' <wbr>')}</span><span class="fv-head">{head_html}</span></h1>
-      {desc_html}
     </div>
     <div class="fv-facts">
-      <ul class="chips">{chip_html}{cond_chip}</ul>
+      <p class="fv-line">{fv_line}</p>{cond_p}
       {state_html}
       <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-      <p class="fv-member"><span class="mb-badge">会員15％OFF</span><span class="mb-badge">再受講35％OFF</span><span class="fvm-sum">{"再受講割引は2026年の受講者が対象。" if "再受講35" in price else ""}会員の再受講は合計50％OFF</span></p>
+      <p class="fv-member"><span class="mb-badge">会員15％OFF</span><span class="mb-badge">再受講35％OFF</span>{'<span class="fvm-sum">再受講は2026年の受講者</span>' if "再受講35" in price else ''}</p>
       <div class="btns fv-cta">{fv_cta}</div>
     </div>
   </div>
