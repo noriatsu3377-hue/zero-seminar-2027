@@ -209,6 +209,11 @@ def course_short(s):
     return (cc.get('short') or cc.get('desc')) if cc else s['catch']
 
 
+def fee_short(s):
+    p = (s.get('outline') or {}).get('price') or s.get('price', '')
+    return p.split('。')[0].split('／2026')[0]
+
+
 def build_index():
     base = ''
     section_class = section_classes()
@@ -230,7 +235,7 @@ def build_index():
         rows += f'''<div class="row">
   <div class="m">{s['month']}月</div>
   <div class="d">{E(s['date'])}</div>
-  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(course_short(s))}</small>{cond_html}</div>
+  <div class="t"><a href="seminars/{s['slug']}/">{E(s['name'])}</a><small>{E(course_short(s))}</small><span class="fee">受講料：{E(fee_short(s))}</span>{cond_html}</div>
   <div class="s"><span class="chip">{E(s['place'])}</span> <span class="chip">{E(s['format'])}</span> <span class="chip status st-{st}">{E(status(s))}</span></div>
   <div class="go"><a class="btn" href="seminars/{s['slug']}/" aria-label="{E(s['name'])}の詳細を見る">詳細を見る</a></div>
 </div>
@@ -264,14 +269,30 @@ def build_index():
 </section>
 
 <section id="learning" class="{section_class()}">
-  <div class="wrap">
-    <h2>技術は学んだ<br>でも、目の前のお客様に何を選ぶか迷う</h2>
-    <p class="lead">ZERO式の12講座は、すべて「評価 → 介入 → 再評価」の同じ流れで組み立てています。今の現場で深めたいテーマから選べます。</p>
-    <div class="feature-cards">
-      <article><h3>評価から始める</h3><p>触る前に確かめ、行った後に比べる練習を、どの講座でも行います。</p></article>
-      <article><h3>手・足から頭部・関節・内臓まで</h3><p>12講座で、手・足から頭部・関節・内臓までを扱います。</p></article>
-      <article><h3>目的に合わせて選べる</h3><p>すべてを順番に受講する必要はありません。受講条件は各講座でご確認ください。</p></article>
-    </div>
+  <div class="wrap narrow">
+    <p class="macro">鍛えるだけの<br>トレーナーの時代は<br>終わりつつあると考えています</p>
+    <p class="lead">運動を教える現場でも、「肩がつらい」「姿勢が気になる」と相談されることはありませんか。そのとき、何を確かめ、どんな対応を選ぶか。ここに、これからのトレーナー・セラピストに必要な技術があると考えています。</p>
+    <h2>現場で、こんな迷いはありませんか？</h2>
+    <ul class="pains">
+      <li>「肩がつらい」と言われると、いつものストレッチで終わってしまう</li>
+      <li>前後の変化を確かめても、次に何をするか決めきれない</li>
+      <li>セミナーで手技を増やしても、誰にどれを使うか迷う</li>
+      <li>「なんでこれをやるんですか？」と聞かれて、うまく答えられない</li>
+    </ul>
+  </div>
+</section>
+
+<section class="{section_class()} lp-center">
+  <div class="wrap narrow">
+    <h2>技術を増やす前に<br>選ぶ手順を整える</h2>
+    <p class="lead">技術を学んでも使い分けに迷うときは、その人の今の状態を確かめ、何をするか選び、前後で比べる手順を整理することが助けになります。ZERO式では、この手順をコンディショニングと呼んでいます（整体のことではありません）。2027年の12講座はどれもこの手順で組み立てており、頭・首、姿勢、ストレッチ、関節など、いま現場で困っているテーマから1講座ずつ選んで受講できます。</p>
+    <h3>どの講座でも練習すること</h3>
+    <ul class="checks">
+      <li>お客様の今の状態を確かめる</li>
+      <li>何をするか選び、その理由をお客様に説明する</li>
+      <li>前後の変化を比べ、次の対応を考える</li>
+    </ul>
+    <div class="btns"><a class="btn solid" href="#schedule">{E(TOP['cta'])}</a></div>
   </div>
 </section>
 
@@ -362,27 +383,24 @@ def draft_sections(s, base, dr, section_class):
     li = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
     learn = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(dr['learn'], 1))
     scenes = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in dr['scenes'])
-    aim = ''.join(f'<li><span class="b">{E(a)}</span><span class="arrow" aria-hidden="true">→</span><span class="a">{E(b)}</span></li>' for a, b in dr['aim'])
+    aim = ''.join(f'<p class="aim-line"><span class="b"><span class="sr-only">受講前：</span>{E(a)}</span><span class="arrow" aria-hidden="true"> → </span><strong class="a"><span class="sr-only">受講後：</span>{E(b)}</strong></p>' for a, b in dr['aim'])
     return f'''<section class="{section_class()} lp-sec"><div class="wrap narrow">
   <h2>こんな迷いはありませんか？</h2>
   <ul class="pains">{li(dr['pains'])}</ul>
 </div></section>
 <section class="{section_class()} lp-sec lp-center"><div class="wrap narrow">
-  <h2>{E(dr.get('why_head') or 'なぜ、この技術が必要か')}</h2>
+  <h2>{E(dr.get('why_head') or 'なぜ迷うのか')}</h2>
   <p class="lead">{E(dr['why_need'])}</p>
 </div></section>
 <section class="{section_class()} lp-sec"><div class="wrap">
-  <h2>講座での学び方</h2>
+  <h2>この講座で身につける流れ</h2>
   <ol class="lp-steps steps-diagram">{learn}</ol>
 </div></section>
 <section class="{section_class()} lp-sec"><div class="wrap">
-  <h2>こんな相談・場面に活かす</h2>
+  <h2>現場のこんな場面につなげる</h2>
   <ul class="benefits feature-cards">{scenes}</ul>
   {('<p class="note">' + E(dr['scope']) + '</p>') if dr.get('scope') else ''}
-</div></section>
-<section class="{section_class()} lp-sec"><div class="wrap narrow">
-  <h2>受講後に目指す実践</h2>
-  <ul class="change">{aim}</ul>
+  {aim}
   <p class="note">※講座で目指す到達目標です。施術の効果を保証するものではありません。</p>
   {mid_cta(s, base)}
 </div></section>
@@ -587,13 +605,9 @@ def build_detail(s):
   </div>
 </div></section>
 '''
-    if dr:
-        out += instructor_block() + content_block()
-    else:
-        out += content_block() + instructor_block()
     rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k not in ('price', 'payment', 'cancel'))
     fold_rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k in ('payment', 'cancel'))
-    out += f'''<section id="outline" class="{section_class()} lp-sec"><div class="wrap narrow">
+    outline_block = lambda: f'''<section id="outline" class="{section_class()} lp-sec"><div class="wrap narrow">
   <h2>受講料と開催概要</h2>
   <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline">ZERO MEMBERS有料会員は、{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF。<a href="{base}#members">会員特典について</a></p></div>
   <table class="outline">
@@ -608,6 +622,11 @@ def build_detail(s):
   <div class="btns lp-mid">{cta_main}</div>
 </div></section>
 '''
+    if dr:
+        # 売る順番：悩み→原因→解決→なれる姿→価格→なぜ作ったか→講座の中身
+        out += outline_block() + instructor_block() + content_block()
+    else:
+        out += content_block() + instructor_block() + outline_block()
     if s.get('faq'):
         fq = ''.join(f'<details><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in resolved_faq(s))
         out += f'''<section id="faq" class="{section_class()} lp-sec faq"><div class="wrap narrow">
@@ -622,8 +641,8 @@ def build_detail(s):
         rl += f'<a href="{base}seminars/{x["slug"]}/"><small>{E(x["date"])}{("｜" + note) if note else ""}</small>{E(x["name"])}</a>'
     tail = '' if can_apply(s) else ('受付開始のご案内を公式LINEでお届けします。' if st == 'before' else '次回のご案内を公式LINEでお届けします。')
     out += f'''<section class="{section_class()} lp-sec lp-center lp-final"><div class="wrap narrow">
-  {('<h2>' + E(dr['closing'][0]) + '</h2><p class="lead">' + BR(dr['closing'][1]) + '</p>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
-  <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>{E(status(s))}{("<br>" + BR(tail)) if tail else ""}</p>
+  {('<h2>' + E(dr['closing'][0]) + '</h2>') if dr else ('<h2>' + E(c['promise']) + '</h2>')}
+  <p class="lead">{E(s['date'])}｜{E(s['place'])}｜{E(s['format'])}<br>受講料：{E(fee_short(s))}<br>{E(status(s))}{("<br>" + BR(tail)) if tail else ""}</p>
   <div class="btns">{cta_main}<a class="btn" href="{base}#schedule">年間スケジュールを見る</a></div>
 </div>
 <div class="wrap" style="margin-top:48px;text-align:left"><h3>関連する講座</h3><div class="related">{rl}</div>

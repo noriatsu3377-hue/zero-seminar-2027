@@ -526,3 +526,11 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 .hero-photo::after{background:linear-gradient(90deg,rgba(11,11,10,.92) 0%,rgba(11,11,10,.7) 45%,rgba(11,11,10,.25) 100%),linear-gradient(0deg,rgba(11,11,10,.92) 0%,rgba(11,11,10,.85) 45%,transparent 75%)}
 .fv-name{font-size:clamp(1.2rem,2.6vw,1.3rem)}
 .fv-facts{background:rgba(11,11,10,.92)}
+/* 2026-12-07 売る順番：トップのマクロの一文と一覧の受講料 */
+.macro{font-family:"Noto Serif JP",serif;font-weight:700;font-size:clamp(1.35rem,4.6vw,1.9rem);line-height:1.6;text-align:center;margin:0 0 18px}
+#learning .lead{text-align:center;margin-bottom:40px}
+#learning h2{text-align:center}
+.sched .t .fee{display:block;font-size:.88rem;font-weight:500;margin-top:4px}
+.aim-line{margin:28px 0 8px;padding:16px 18px;border-left:3px solid var(--gold-deep);background:rgba(0,0,0,.03);line-height:1.8}
+.aim-line .b{color:inherit;opacity:.8}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
