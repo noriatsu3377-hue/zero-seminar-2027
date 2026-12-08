@@ -579,8 +579,6 @@ def build_detail(s):
   </div>
 </section>
 '''
-    if dr:
-        out += draft_sections(s, base, dr, section_class)
     steps = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(c['steps'], 1))
     ben = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in c['benefits'])
     if not dr:
@@ -662,8 +660,65 @@ def build_detail(s):
 </div></section>
 '''
     if dr:
-        # 売る順番（2026-12-07）：悩み→原因→解決→現場の場面→講座の中身→向いている方→なぜ作ったか→価格→FAQ→申込
-        out += content_block() + instructor_block() + outline_block()
+        # 原口さんの型（2026-12-08）：FV→〇〇とは？→悩み→なぜ作ったのか→だから→学べること→学んだ先に手に入るもの→おすすめ→講師紹介・申込案内・FAQ
+        li2 = lambda xs: ''.join(f'<li>{E(x)}</li>' for x in xs)
+        learn = ''.join(f'<li><span class="n">{i}</span><strong>{E(a)}</strong><small>{E(b)}</small></li>' for i, (a, b) in enumerate(dr['learn'], 1))
+        scenes = ''.join(f'<li><strong>{E(a)}</strong><span>{E(b)}</span></li>' for a, b in dr['scenes'])
+        aim = ''.join(f'<p class="aim-line"><span class="b"><span class="sr-only">受講前：</span>{E(a)}</span><span class="arrow" aria-hidden="true"> → </span><strong class="a"><span class="sr-only">受講後：</span>{E(b)}</strong></p>' for a, b in dr['aim'])
+        short = re.sub(r'^ZERO式-', '', s['name'])
+        pv = ('<p class="practice-value"><strong>実技で大切にしていること</strong><br>' + BR(dr['practice_value']) + '</p>') if dr.get('practice_value') else ''
+        out += f'''<section class="{section_class()} lp-sec lp-center"><div class="wrap narrow">
+  <h2>{E(short)}とは？</h2>
+  <p class="lead">{E(dr['desc'])}</p>
+  {mood_strip(s)}
+</div></section>
+<section class="{section_class()} lp-sec"><div class="wrap narrow">
+  <h2>こんな悩みはありませんか？</h2>
+  <ul class="pains">{li2(dr['pains'])}</ul>
+</div></section>
+<section id="why" class="{section_class()} lp-sec"><div class="wrap narrow intro fade">
+  <img src="{base}{INS['photo']}" alt="{E(INS['photo_alt'])}" width="440" height="587" loading="lazy">
+  <div>
+    <h2>なぜ、この講座を作ったのか</h2>
+    {wh_html}
+    <p class="name">{E(INS['name'])}</p>
+  </div>
+</div></section>
+<section class="{section_class()} lp-sec lp-center"><div class="wrap narrow">
+  <h2>{E(dr.get('why_head') or 'だから、この流れで学びます')}</h2>
+  <p class="lead">{E(dr['why_need'])}</p>
+</div></section>
+<section id="content" class="{section_class()} lp-sec"><div class="wrap fade">
+  <h2>学べること</h2>
+  <ol class="lp-steps steps-diagram">{learn}</ol>
+  <h3 class="h-cur">講座で扱う内容</h3>
+  {summary}
+  {pv}
+  <details id="curriculum" class="fold"><summary>詳しいカリキュラムを見る</summary>{full}</details>
+  <details id="diff" class="fold"><summary>ほかのZERO式講座との違い</summary><p>{E(s['diff'])}</p></details>
+  {history}
+</div></section>
+<section class="{section_class()} lp-sec"><div class="wrap">
+  <h2>学んだ先に手に入るもの</h2>
+  {aim}
+  <ul class="benefits feature-cards">{scenes}</ul>
+  {('<p class="note">' + E(dr['scope']) + '</p>') if dr.get('scope') else ''}
+  <p class="note">※講座で目指す到達目標です。施術の効果を保証するものではありません。</p>
+  {mid_cta(s, base)}
+</div></section>
+<section id="for-you" class="{section_class()} lp-sec"><div class="wrap narrow fade">
+  <h2>こんな方におすすめです</h2>
+  <ul class="checks">{li2(s["for_whom"])}</ul>
+  <ul class="chips chips-cond"><li>対象：{E(s["target"])}</li><li>受講条件：{E(s["condition"])}</li></ul>
+</div></section>
+<section id="instructor" class="{section_class()} lp-sec"><div class="wrap narrow">
+  <h2>講師紹介</h2>
+  <p class="name">{E(INS['name'])}</p>
+  <p class="role">{E(' ／ '.join(INS['titles']))}<br>{E(INS['job'])}</p>
+  <p class="lp-sub">民間資格：{E(certs)}。<a href="{base}#instructor">詳しいプロフィール</a></p>
+</div></section>
+'''
+        out += outline_block()
     else:
         out += content_block() + instructor_block() + outline_block()
     if s.get('faq'):

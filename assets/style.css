@@ -577,3 +577,9 @@ main section :is(.wrap,.btn,.row>*,.intro>*,.profile>*){min-width:0;max-width:10
 /* 2026-12-07 FVに受講後に手に入るもの */
 .fv-get{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(11,11,10,.7);color:#fff;font-size:1rem;font-weight:500;line-height:1.6}
 .fv-get-l{display:block;font-size:.75rem;color:var(--gold);letter-spacing:.08em;font-weight:400}
+/* 2026-12-08 FVの主役は講座名 */
+.lp-fv .fv-name{font-size:clamp(1.7rem,6.6vw,2.6rem);color:#fff;line-height:1.3;margin-bottom:12px}
+.lp-fv .fv-head{font-size:clamp(1.1rem,4.4vw,1.5rem);color:var(--gold);font-weight:500}
+@media (max-width:720px){.lp-fv .fv-head{font-size:clamp(1.05rem,4.6vw,1.3rem)}}
+#instructor .name{font-size:1.2rem;margin:0 0 6px}
+.lp-sec h2{word-break:auto-phrase}
