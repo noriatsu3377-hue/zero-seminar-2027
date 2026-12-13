@@ -437,7 +437,7 @@
         "images/kiwami-2.jpg",
         "images/kiwami-3.jpg"
       ],
-      "status": "open",
+      "status": "closed",
       "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSejikU8LV3XXaFfmmXDfnhOTjggdBqXTWLej9gHp7QdnajkTw/viewform",
       "outline": {
         "time": "両日 10:00〜17:00（昼休憩1時間を含む）",
@@ -614,15 +614,15 @@
         "images/foot-2.jpg",
         "images/foot-3.jpg"
       ],
-      "status": "before",
+      "status": "open",
       "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSeCN6Pe8XR3LICeD7NC2weLBiStHHM3pXnFhU5hFOwVucCyuA/viewform",
       "outline": {
         "time": "10:00〜18:00（昼休憩1時間を含む）",
         "venue": "東京。会場の詳細（会場名・住所・アクセス）は、お申し込みの締め切り後、ご入金を確認した方にご案内します。",
-        "price": "88,000円（税込）",
+        "price": "88,000円（税込）／2026年の受講者は再受講35％OFF（再受講＋MEMBERS会員は合計50％OFF）",
         "capacity": "15名",
         "items": "筆記用具・ノート。実技があるため、動きやすい服装でお越しください。",
-        "deadline": "受付開始から1週間",
+        "deadline": "2026年12月20日（日）まで（受付開始から1週間）",
         "payment": "銀行振込またはクレジットカード。申込フォーム（Googleフォーム）の送信後、お支払い方法をメールでご案内します。分割払いもできます（銀行振込のみ）。分割の場合は25日ごとにお振り込みいただき、開催日までにお支払いを完了してください。振込手数料はご負担をお願いします。",
         "cancel": "開催日の31日前まで：受講料の全額を返金（振込手数料を除く）／30日前〜8日前：受講料の50%を返金／7日前〜当日：返金なし。主催者の都合で中止した場合は、お支払いいただいた額の全額を返金します。分割払いの途中でキャンセルした場合は、上記で計算した額とお支払い済みの額のうち少ないほうを返金し、残りのお支払いは不要です。詳しくは利用規約・キャンセルポリシーをご覧ください。"
       },
