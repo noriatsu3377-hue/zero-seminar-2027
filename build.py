@@ -75,7 +75,7 @@ def mid_cta(s, base):
 def members_box(base, full=True):
     """ZERO MEMBERS 有料会員特典（2027年）。料金表や会員価格の金額は載せない。"""
     if not full:
-        return (f'<p class="members-note"><strong>ZERO MEMBERS 有料会員特典：</strong>有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。会員でなくても、再受講の方は35％OFF（MEMBERS会員は合計50％OFF）です。'
+        return (f'<p class="members-note"><strong>ZERO MEMBERS 有料会員特典：</strong>有料会員は、2027年の対象セミナーを通常受講料の15％OFFで受講いただけます。会員でなくても、再受講の方は35％OFF（MEMBERS会員は合計50％OFF）です。1月のハンドベースコンディショニングは再受講割引の対象外です。'
                 f'割引対象外のお申し込みは通常価格です。<a href="{base}#members">会員特典について</a></p>')
     return f'''<div id="members" class="members fade">
   <h3>ZERO MEMBERS 有料会員特典</h3>
@@ -83,7 +83,7 @@ def members_box(base, full=True):
     <div class="mc" role="listitem"><span class="mc-who">一般の方</span><span class="mc-what">通常受講料</span></div>
     <div class="mc mc-member" role="listitem"><span class="mc-who">ZERO MEMBERS 有料会員</span><span class="mc-what">通常受講料の15％OFF</span></div>
   </div>
-  <p class="retake-note"><span class="mb-badge">再受講35％OFF</span>会員でなくても、以前に受講された講座を再受講する方は通常受講料の35％OFFです。ZERO MEMBERS有料会員は合計50％OFFになります。ヘッドコンディショニング極は、2026年の受講者が対象です。</p>
+  <p class="retake-note"><span class="mb-badge">再受講35％OFF</span>会員でなくても、以前に受講された講座を再受講する方は通常受講料の35％OFFです。ZERO MEMBERS有料会員は合計50％OFFになります。ヘッドコンディショニング極は、2026年の受講者が対象です。1月のハンドベースコンディショニングは再受講割引の対象外です。</p>
   <p>継続して学ぶ皆さまの、現場での実践と技術の習得を応援します。</p>
   <details class="fold"><summary>割引のほかに、会員になると</summary>
   <ul class="members-list">
@@ -307,7 +307,7 @@ def build_index():
     <h2>2027年の講座一覧</h2>
     {mood_strip({"mood": ["images/kiwami-1.jpg", "images/foot-1.jpg", "images/keiraku-1.jpg"], "mood_caption": "過去のセミナーの様子"}, base='')}
     <p class="lead">各講座は年1回、毎月1講座の開催です。会場は東京です（7月の合宿のみ開催地未定。決まり次第お知らせします）。</p>
-    <p class="list-discount"><span class="mb-badge">全講座共通</span>ZERO MEMBERS有料会員は15％OFF／再受講は35％OFF（MEMBERS会員は合計50％OFF）<br><small>※ヘッドコンディショニング極の再受講割引は、2026年の受講者が対象です。</small></p>
+    <p class="list-discount"><span class="mb-badge">2027年の受講割引</span>ZERO MEMBERS有料会員は15％OFF／再受講は35％OFF（MEMBERS会員は合計50％OFF）<br><small>※ヘッドコンディショニング極の再受講割引は、2026年の受講者が対象です。1月のハンドベースコンディショニングは再受講割引の対象外です。</small></p>
     <div class="sched">
 {rows}    </div>
     <p class="note">※日程は予定です。変更がある場合は公式LINEでお知らせします。料金・定員・カリキュラムは各講座の詳細ページでご確認ください。</p>
@@ -573,7 +573,7 @@ def build_detail(s):
       <p class="fv-line">{fv_line}</p>{cond_p}
       {state_html}
       <p class="fv-price">{E(price_main.split('。')[0])}{('<small>' + E('。'.join(price_main.split('。')[1:]).strip('。')) + '</small>') if '。' in price_main.rstrip('。') else ''}</p>
-      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span><span class="mb-badge">再受講35％OFF</span>{'<span class="fvm-sum">再受講は2026年の受講者</span>' if "再受講35" in price else ''}</p>
+      <p class="fv-member"><span class="mb-badge">MEMBERS会員15％OFF</span>{'' if s['slug'] == 'hands' else '<span class="mb-badge">再受講35％OFF</span>'}{'<span class="fvm-sum">再受講は2026年の受講者</span>' if "再受講35" in price else ''}</p>
       <div class="btns fv-cta">{fv_cta}</div>
     </div>
   </div>
@@ -643,7 +643,7 @@ def build_detail(s):
 '''
     rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k not in ('price', 'payment', 'cancel'))
     fold_rows = ''.join(f'<tr><th scope="row">{lbl}</th><td>{ov(s, k)}</td></tr>' for k, lbl in OUTLINE_ROWS if k in ('payment', 'cancel'))
-    retake_html = '' if '再受講35' in price else ('<p class="members-inline"><span class="mb-badge">再受講35％OFF</span>以前にこの講座を受講された方は' + ('通常受講料・セット価格とも' if 'セット' in price else '') + '再受講35％OFF（MEMBERS会員は合計50％OFF）。</p>')
+    retake_html = '<p class="members-inline">この講座は再受講割引の対象外です。</p>' if s['slug'] == 'hands' else '' if '再受講35' in price else ('<p class="members-inline"><span class="mb-badge">再受講35％OFF</span>以前にこの講座を受講された方は' + ('通常受講料・セット価格とも' if 'セット' in price else '') + '再受講35％OFF（MEMBERS会員は合計50％OFF）。</p>')
     outline_block = lambda: f'''<section id="outline" class="{section_class()} lp-sec"><div class="wrap narrow">
   <h2>受講料と開催概要</h2>
   <div class="price-box"><p>受講料</p><p class="offer-price">{E(price_main) if price_main else ov(s, "price")}</p>{price_note_html}<p class="members-inline"><span class="mb-badge">MEMBERS会員15％OFF</span>ZERO MEMBERS有料会員は、{"通常受講料・セット価格とも" if "セット" in price else "通常受講料の"}15％OFF。<a href="{base}#members">会員特典について</a></p>{retake_html}</div>
